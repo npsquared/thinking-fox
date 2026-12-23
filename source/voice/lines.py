@@ -20,7 +20,8 @@ def lines():
         'There are two ways to go, but only enough logs for one.', 'Use the same pile of logs for both rivers.', 'Bucky can cut a log in two.', 'Put logs together to make it.', 'You found the way!')
     task = src('play.js')[src('play.js').index('function taskText'):src('play.js').index('const nextTask')]
     add(*[t for t in re.findall(r"'([A-Z][^']*[!?])'", task)], 'Too few! Count them!', 'Too many! Count them!', 'Too long! Count!', 'Too short! Count!')
-    trail = src('trail.js')
+    add(*[f'You found the {name.lower()}!' for name in re.findall(r"name: '([^']*)', level:", src('wear.js'))], *[f'Find it on stop {i}.' for i in range(1, 8)])
+    add('Look for the wiggly bush!', 'A hat is still hiding there.', 'Something is wiggling in that bush!')
     add('Not yet!', 'All empty!', 'You took the berries.', 'Everyone is home!', 'Now get 3 stars on every stop.', 'The camp.', 'Finish every stop to get here.')
     return list(dict.fromkeys(out))
 

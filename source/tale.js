@@ -3,7 +3,7 @@ const PAL_NAMES = ['Tilly', 'Percy', 'Dot'];
 const TALE = [
   { at: 'camp', text: 'Meet Fip the fox!|Fip is camping with three best friends:|Tilly the turtle, Percy the piglet and Dot the chick.' },
   { at: 'sneeze', text: 'But Ellie the elephant has a tickly nose.|Ah... ah... ACHOO!|What a giant sneeze!' },
-  { at: 'lost', text: 'Whoosh! It blew our friends all over the jungle islands.|It broke the bridges, too!' },
+  { at: 'lost', text: 'Whoosh! It blew our friends all over the jungle islands.|It broke the bridges and blew away the hats, too!' },
   { at: 'help', text: 'Will you help Fip find them?|Fix the bridges with number logs, and bring our friends back to camp!' },
 ];
 const ENDING = [
@@ -70,6 +70,7 @@ const SCENE = {
     sea(g, X, Y); islet(g, -205, 118, 118, 62); islet(g, -150, -70, 104, 54); islet(g, 70, 30, 108, 56); islet(g, 235, -86, 100, 52); islet(g, 236, 142, 96, 46);
     plant(g, 'shrub', -206, -66, .6); plant(g, 'palm', 300, -74, .6); plant(g, 'shrub', 128, 22, .6, '#ffd23e'); plant(g, 'palm', 262, 152, .6);
     for (const [x, y, a] of [[-86, 92, -.5], [-42, 48, .4], [-182, 20, 1.4], [152, -26, -.9], [150, 104, .8]]) { g.save(); g.translate(x, y + (calm ? 0 : Math.sin(t * 2 + x) * 4)); g.rotate(a); pix(g, keep('bit', () => { const s = new Art(20, 11); s.part(s.rr(1, 1, 17, 8, 2), ...WOOD, INK); s.draw(WOOD[2], [[9, 2], [9, 7]]); return s.done(9, 5); })); g.restore(); }
+    for (const [id, x, y, i] of [['frog', -258, -128, 0], ['wizard', 128, -132, 1], ['wool', -20, 150, 2]]) paintHat(g, id, x, y + (calm ? 0 : Math.sin(t * 2.4 + i * 2) * 8));
     hero(g, -205, 134); [[-122, -52, 0], [48, 48, 1], [218, -66, 2]].forEach(([x, y, i]) => { friend(g, i, x, y, -1, 0, bounce(t, i)); pix(g, words('?', '#ffc928', INK, 2), x, y - 104); });
   },
   help(g, t, X, Y) {

@@ -1,7 +1,7 @@
 // ---------- buttons, keys and touch ----------
 function goHome() {
   loadLevel(0); L = buildLevel(); active = null; bits = []; hideCard(); mode = 'title'; lastHere = 'A'; placeFox(M.start); P.hurt = 0; cam.snap = true; hush();
-  for (const id of ['done', 'paused', 'hud', 'pads', 'trail']) $(id).hidden = true;
+  for (const id of ['done', 'paused', 'hud', 'pads', 'prize', 'trail']) $(id).hidden = true;
   $('title').hidden = false;
 }
 const tellOnce = () => { save.told = true; openTrail(); };
@@ -12,7 +12,7 @@ function pause(on) {
 const tap = (id, fn) => $(id).addEventListener('click', () => { wake(); $(id).blur(); fn(); });
 tap('play', () => { if (save.told) openTrail(); else openTale(TALE, tellOnce); }); tap('tell', () => openTale(TALE, tellOnce)); tap('onward', () => turnPage(page + 1)); tap('skip', closeTale); tap('retell', () => say(tale[page].text)); tap('again', () => startLevel()); tap('restart', () => startLevel()); tap('next', openTrail);
 tap('home', openTrail); tap('back', goHome); tap('resume', () => pause(false)); tap('pause', () => pause(true));
-tap('hats', () => openShop('title')); tap('hats2', () => openShop('done')); tap('hats3', () => { shutTip(); openShop('trail'); });
+tap('hats', () => openShop('title')); tap('hats2', () => openShop('done')); tap('hats4', () => openShop('paused')); tap('hats3', () => { shutTip(); openShop('trail'); });
 tap('shut', () => { $('wardrobe').hidden = true; $(shopFrom).hidden = false; $('purse3').textContent = save.coins; });
 tap('speak', readAloud);
 for (const b of document.querySelectorAll('[data-say]')) b.addEventListener('click', () => { b.blur(); say($(b.dataset.say).dataset.words); });
@@ -26,6 +26,7 @@ function letGo() { keys.left = keys.right = keys.up = keys.down = false; stick.x
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'paw', Enter: 'paw', KeyE: 'paw' };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!$('wardrobe').hidden) { if (e.code === 'Escape') $('shut').click(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play') pause(true); else if (mode === 'paused') pause(false); return; }
   if (e.code === 'KeyM') return setMute(!save.mute);
   const k = KEYS[e.code], onButton = document.activeElement !== document.body;
