@@ -20,7 +20,8 @@ function drawHearts(pop) {
 }
 const rem = () => parseFloat(getComputedStyle(document.body).fontSize);
 function drawPals() {
-  const el = $('pals'); el.setAttribute('aria-label', L.pals.filter((p) => p.found).length + ' of 3 friends found');
+  const el = $('pals'); el.setAttribute('aria-label', L.pals.filter((p) => p.found).length + ' of 3 friends found, ' + (owns(hatOf(level)) ? 'hat found' : 'hat still hidden'));
+  hatIcon($('hatspot'), hatOf(level), crisp(rem() * 1.9 / 32));
   [...el.children].forEach((c, i) => {
     const g = fit(c, 30, 24, crisp(rem() * 2.15 / 30)); g.clearRect(0, 0, 30, 24); g.translate(15, 23);
     paintPal(g, L.pals[i].k, 0);
@@ -182,10 +183,10 @@ function loseHeart() {
 }
 function placeFox(p) { Object.assign(P, { x: p.x, y: p.y, vx: 0, vy: 0, hurt: 1, hold: null, cut: null, stuck: 0, moving: false, dir: 'front', trail: [] }); }
 function startLevel(n = level) {
-  loadLevel(n); L = buildLevel(); for (const p of L.pals) p.isle = isleOf(p.x, p.y);
+  loadLevel(n); L = buildLevel(); L.hat = hideHat(); for (const p of L.pals) p.isle = isleOf(p.x, p.y);
   active = null; hideCard(); bits = []; floaters.length = 0; lastHere = 'A';
   P.hearts = 5; P.spawn = M.start; placeFox(M.start); P.hurt = 0; cam.snap = true;
-  drawHearts(); drawPals(); $('coins').textContent = save.coins;
+  $('prize').hidden = true; drawHearts(); drawPals(); $('coins').textContent = save.coins;
   for (const id of ['title', 'done', 'paused', 'wardrobe', 'trail']) $(id).hidden = true; shutTip();
   $('hud').hidden = false; $('pads').hidden = !touchy;
   mode = 'play'; tuneStep = 0; wake(); say(LEVELS[n].story);
@@ -298,7 +299,7 @@ function tick(dt) {
   if (L.feed && L.feed.solved && L.feed.open < 1) L.feed.open = Math.min(1, L.feed.open + dt * .6);
   P.joy = Math.max(0, P.joy - dt);
   if (mode !== 'play') return;
-  L.time += dt;
+  L.time += dt; seekHat(dt);
   if (cardOff > 0 && (cardOff -= dt) <= 0) hideCard();
   P.hurt = Math.max(0, P.hurt - dt); P.stuck = Math.max(0, P.stuck - dt);
 
@@ -400,8 +401,8 @@ function finish() {
   const id = LEVELS[level].id; if (!save.done[id]) fresh = level; save.done[id] = Math.max(save.done[id] || 0, n); store(); sfx.win(); puff(P.x, P.y - 100, 60, PARTY, 480);
   $('stars').innerHTML = [0, 1, 2].map((i) => `<svg class="${i < n ? 'won' : 'empty'}" style="animation-delay:${.3 + i * .35}s;"><use href="#i-star"/></svg>`).join('');
   $('stars').setAttribute('aria-label', n + ' of 3 stars');
-  $('won').textContent = '+' + L.earned;
-  $('done').dataset.words = `Hooray! All our friends are safe!|You got ${n} star${n > 1 ? 's' : ''}!`; say($('done').dataset.words);
-  setTimeout(() => { if (mode === 'done') { $('done').hidden = false; $('hud').hidden = $('pads').hidden = card.hidden = true; } }, 1800);
+  $('won').textContent = '+' + L.earned; const lost = !owns(hatOf(level)); hatIcon($('wonhat'), hatOf(level), crisp(rem() * 2.4 / 32));
+  $('done').dataset.words = `Hooray! All our friends are safe!|You got ${n} star${n > 1 ? 's' : ''}!${lost ? '|A hat is still hiding there.|Look for the wiggly bush!' : ''}`; say($('done').dataset.words);
+  setTimeout(() => { if (mode === 'done') { $('done').hidden = false; $('hud').hidden = $('prize').hidden = $('pads').hidden = card.hidden = true; } }, 1800);
 }
 

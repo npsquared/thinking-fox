@@ -10,7 +10,7 @@ const isOpen = (i) => { const s = STOPS[i]; return s.k === 'level' ? save.free |
 
 function openTrail() {
   mode = 'trail'; letGo(); hush(); hideCard(); shutTip(); store();
-  for (const id of ['title', 'done', 'paused', 'hud', 'pads', 'wardrobe']) $(id).hidden = true;
+  for (const id of ['title', 'done', 'paused', 'hud', 'pads', 'prize', 'wardrobe']) $(id).hidden = true;
   $('trail').hidden = false; $('purse3').textContent = save.coins;
   const g = fit($('hats3').querySelector('canvas'), 26, 20, crisp(1.7)); g.clearRect(0, 0, 26, 20); paintHat(g, 'crown', 12, 22);
   const to = here(), from = fresh < 0 ? to : STOPS.findIndex((s) => s.n === fresh); fresh = -1;
@@ -125,9 +125,9 @@ function layStops() {
   $('stops').innerHTML = STOPS.map((d, i) => {
     const size = (d.k === 'camp' ? 76 : 52) * way.p, L0 = LEVELS[d.n], n = d.k === 'level' ? starsOf(d.n) : 0, open = isOpen(i), done = isDone(i);
     const say = d.k === 'level' ? `Level ${d.n + 1}, ${L0.name}, ${done ? 'done, ' + n + ' of 3 stars' : open ? 'ready to play' : 'not open yet'}` : d.k === 'chest' ? `Treasure chest, ${done ? 'empty' : open ? 'ready to open' : 'not open yet'}` : 'The camp';
-    return `<button class="stop${d.k === 'chest' && open && !done ? ' ready' : i === here() && d.k === 'level' ? ' now' : ''}" data-i="${i}" aria-label="${say}" style="left:${spot[i].x}px;top:${spot[i].y}px;width:${size}px;height:${size}px"><canvas></canvas>${n ? `<span>${[0, 1, 2].map((j) => `<svg class="${j < n ? '' : 'empty'}"><use href="#i-star"/></svg>`).join('')}</span>` : ''}</button>`;
+    return `<button class="stop${d.k === 'chest' && open && !done ? ' ready' : i === here() && d.k === 'level' ? ' now' : ''}" data-i="${i}" aria-label="${say}" style="left:${spot[i].x}px;top:${spot[i].y}px;width:${size}px;height:${size}px"><canvas></canvas>${n ? `<span>${[0, 1, 2].map((j) => `<svg class="${j < n ? '' : 'empty'}"><use href="#i-star"/></svg>`).join('')}</span>` : ''}${d.k === 'level' && open ? `<canvas class="hat" style="${spot[i].x > way.w / 2 ? 'right' : 'left'}:-32%"></canvas>` : ''}</button>`;
   }).join('');
-  for (const b of $('stops').children) { const i = +b.dataset.i, n = STOPS[i].k === 'camp' ? 76 : 52, g = fit(b.firstChild, n, n, way.p); g.translate(n / 2, n / 2); paintStop(g, i); }
+  for (const b of $('stops').children) { const i = +b.dataset.i, n = STOPS[i].k === 'camp' ? 76 : 52, g = fit(b.firstChild, n, n, way.p); g.translate(n / 2, n / 2); paintStop(g, i); const h = b.querySelector('.hat'); if (h) hatIcon(h, hatOf(STOPS[i].n), way.p); }
 }
 
 // The bubble under a stop says what it is and starts it.

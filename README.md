@@ -11,7 +11,8 @@ The whole game is one file, `index.html`, with the pictures, music and voice ins
 - Every log is as long as its number. Pick the logs that add up to the width of the river, and they become the bridge.
 - A wrong answer costs a heart and then shows a picture hint. With no hearts left, Fip goes back to the last checkpoint with full hearts.
 - Questions get harder or easier to suit the child.
-- Each level gives up to three stars. Berries buy hats.
+- Each level gives up to three stars.
+- One hat hides in a wiggly bush on every level. Fip puts it on, and it joins the collection on the Hats page. More hats can be bought with berries.
 - A storyteller reads the story aloud. The speaker button reads out any question.
 
 ## Levels
