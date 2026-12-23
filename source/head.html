@@ -288,5 +288,18 @@ h1 { margin: 0; line-height: 0; }
 </section>
 <div id="iris" hidden>Try again!</div>
 
+<script>
+// ---------- counting visits ----------
+// Only the public page is counted. Neither service sets cookies, and nothing a player does in the game is sent.
+{
+  const GOATCOUNTER = 'thinkingfox', CLOUDFLARE = 'b2c5bcdd5bed4dc6a3619774ac70220c'; // the site's code at goatcounter.com, and its Web Analytics token at Cloudflare
+  const add = (src, data, type = '') => { const s = document.createElement('script'); s.src = src; s.type = type; Object.assign(s.dataset, data); document.body.append(s); };
+  if (location.hostname === 'npsquared.github.io') {
+    window.goatcounter = { path: () => location.pathname, no_events: true };
+    if (GOATCOUNTER) add('https://gc.zgo.at/count.js', { goatcounter: `https://${GOATCOUNTER}.goatcounter.com/count` });
+    if (CLOUDFLARE) add('https://static.cloudflareinsights.com/beacon.min.js', { cfBeacon: JSON.stringify({ token: CLOUDFLARE }) }, 'module');
+  }
+}
+</script>
 <script type="application/json" id="voices">/*VOICES*/</script>
 <script>
