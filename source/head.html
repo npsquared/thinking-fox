@@ -292,7 +292,7 @@ h1 { margin: 0; line-height: 0; }
 // ---------- counting visits ----------
 // Only the public page is counted. Neither service sets cookies, and nothing a player does in the game is sent.
 {
-  const GOATCOUNTER = 'npsquared', CLOUDFLARE = ''; // the site's code at goatcounter.com, and its Web Analytics token at Cloudflare
+  const GOATCOUNTER = 'thinkingfox', CLOUDFLARE = ''; // the site's code at goatcounter.com, and its Web Analytics token at Cloudflare
   const add = (src, data, type = '') => { const s = document.createElement('script'); s.src = src; s.type = type; Object.assign(s.dataset, data); document.body.append(s); };
   if (location.hostname === 'npsquared.github.io') {
     window.goatcounter = { path: () => location.pathname, no_events: true };
