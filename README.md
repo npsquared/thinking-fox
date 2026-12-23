@@ -47,7 +47,7 @@ Progress is saved in the browser on that device.
 
 ## Visitor counts
 
-The public page counts visits with [GoatCounter](https://www.goatcounter.com). It sets no cookies, players never sign up, and nothing they do in the game is sent. Copies of the game opened anywhere else are not counted.
+The public page counts visits with [GoatCounter](https://www.goatcounter.com) and [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/). Neither sets cookies, players never sign up, and nothing they do in the game is sent. Copies of the game opened anywhere else are not counted.
 
 ## Changing the game
 
