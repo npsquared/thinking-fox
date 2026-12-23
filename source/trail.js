@@ -26,7 +26,7 @@ function layTrail() {
   const w = $('trail').clientWidth || W, p = crisp(clamp(Math.min(w / 390, H / 620), .84, 1.25) / PX), s = p * PX, gap = 152 * s, bend = Math.min(118 * s, w / 2 - 92 * s), top = 150 * s;
   const spot = STOPS.map((_, i) => ({ x: w / 2 + Math.sin(i * .92 + .35) * bend, y: top + i * gap }));
   spot[spot.length - 1].y += 60 * s;
-  const h = Math.max(H, spot[spot.length - 1].y + 190 * s);
+  const h = Math.max(H, spot[spot.length - 1].y + 470 * s);
   way = { w, h, s, p, at: spot };
   // a smooth line through all the stops, kept as short steps
   const line = [], dots = [{ x: spot[0].x - 40 * s, y: -40 * s }, ...spot], q = (i) => dots[clamp(i, 0, dots.length - 1)];
@@ -64,6 +64,7 @@ function paintGround() {
     const deck = a.or(...pts.filter((q) => Math.abs(q[1] - mid) < 17).map(([x, y]) => a.ell(x - 12, y - 6, x + 12, y + 6))); a.part(deck, '#d99a58', '#f7cd8f', '#8a4d22', INK);
     for (let y = mid - 24; y < mid + 26; y += 5) for (let x = 0; x < W0; x++) if (y > 0 && y < H0 && deck[y * W0 + x]) { set(x, y, '#8a4d22'); if (deck[(y + 1) * W0 + x]) set(x, y + 1, '#f7cd8f'); }
   }
+  frosty(a, Math.round((h - 215 * s) / p), r, set);
   // paw prints on the part that is done
   const gone = (here() + 1) * 24;
   for (let i = 14; i < gone - 6; i += 5) {
@@ -79,12 +80,32 @@ function paintGround() {
     const tall = (k === 'palm' ? 56 : 22) * p, wide = { palm: 32, shrub: 20, flower: 6, rock: 14 }[k] * p;
     if (line.some((q) => Math.abs(q.x - o.x) < wide + 32 * s && q.y > o.y - tall - 22 * s && q.y < o.y + 34 * s)) continue;
     if (spot.some((q, i) => { const f = beside(i), camp = i === spot.length - 1 ? 50 * s : 0; return [q, f].some((e) => Math.abs(e.x - o.x) < wide + 50 * s + camp && e.y > o.y - tall - 84 * s && e.y - camp * 1.6 < o.y + 86 * s); })) continue;
+    if (o.y > h - 250 * s) continue;
     if (rivers.some((m) => o.y > line[m].y - 46 * s && o.y < line[m].y + 46 * s + (k === 'palm' ? tall : 20 * s))) continue;
     if (plants.some((e) => Math.hypot(e.x - o.x, (e.y - o.y) * 1.3) < (e.k === 'flower' || k === 'flower' ? 58 : k === 'palm' && e.k === 'palm' ? 150 : 96) * s)) continue;
     plants.push(o);
   }
   plants.sort((q, e) => q.y - e.y); for (const o of plants) stamp(g, o);
+  frostyThings(g, w, h, s, p);
+  if (isDone(spot.length - 1)) [-1, 0, 1].forEach((k, i) => { const x = spot[spot.length - 1].x + k * 74 * s, y = spot[spot.length - 1].y + (k ? 112 : 128) * s; palShade(g, PAL_KINDS[i], x, y); g.save(); g.translate(x, y); g.scale(k > 0 ? -1 : 1, 1); paintPal(g, PAL_KINDS[i], 0); g.restore(); });
 }
+// Past the camp the grass turns to snow: a first look at the next world.
+function frosty(a, y0, r, set) {
+  const W0 = a.w, H0 = a.h, edge = (x) => y0 + Math.round(Math.sin(x * .09) * 3 + Math.sin(x * .031 + 2) * 5);
+  for (let x = 0; x < W0; x++) for (let y = Math.max(0, edge(x)); y < H0; y++) set(x, y, y < edge(x) + 2 ? '#ffffff' : y < edge(x) + 4 ? '#b9cdf0' : '#e6f0ff');
+  for (let i = 0; i < W0 * (H0 - y0) / 420; i++) { const x = Math.floor(r() * W0), y = y0 + 12 + Math.floor(r() * (H0 - y0 - 12)); for (let q = 0; q < 6; q++) set(x + q < W0 ? x + q : x, y, i % 3 ? '#cfdff8' : '#ffffff'); }
+}
+const pineArt = () => { const s = new Art(36, 50, 18, 0), G = ['#2f7f74', '#58b09c', '#1d5560']; s.part(s.rect(-2, 38, 2, 47), ...POLE, INK); for (const [y, w] of [[22, 15], [12, 12], [2, 8]]) { s.part(s.poly([0, y], [w, y + 18], [-w, y + 18]), ...G, INK, 2); s.part(s.poly([0, y], [w * .6, y + 9], [w * .2, y + 7], [-w * .2, y + 10], [-w * .6, y + 9]), '#ffffff', null, '#cfdff8'); } return s.done(0, 48); };
+function frostyThings(g, w, h, s, p) {
+  const r = seeded(99); for (let i = 0, n = Math.ceil(w / (70 * s)); i <= n; i++) { const x = i * 70 * s + r() * 24 * s, mid = Math.abs(x - w / 2) < 165 * s; const y = mid ? h - (188 - r() * 8) * s : h - (170 - r() * 130) * s; if (!mid) { shade(g, x, y, 34, 4, '#7f9fd060'); pix(g, keep('pine', pineArt), x, y); } }
+  const t = words('Frosty Hills', '#ffffff', INK), u = words('Coming soon', '#ffe26a', INK), W0 = t.width + 18, y = h - 92 * s;
+  shade(g, w / 2, y + 23 * p, W0 >> 1, 3, '#7f9fd060');
+  pix(g, keep('frostsign', () => { const s = new Art(W0 + 2, 50); for (const x of [14, W0 - 18]) s.part(s.rect(x, 30, x + 4, 47), ...POLE, INK); s.part(s.rr(1, 4, W0 - 1, 36, 3), '#4a7fc0', '#8fbcff', '#2f5590', INK, 2); s.part(s.or(s.rr(2, 1, W0 - 2, 6, 2), ...[10, 34, 60, 86].map((x) => s.ell(x, 3, x + 14, 9))), '#ffffff', null, '#cfdff8', INK); return s.done(W0 / 2 + 1 | 0, 24); }), w / 2, y);
+  pix(g, t, w / 2, y - 4 * p); pix(g, u, w / 2, y + 7 * p); fluff(g, w / 2 - 120 * s, h - 225 * s); fluff(g, w / 2 + 130 * s, h - 160 * s);
+  $('soon').style.height = 210 * s + 'px';
+}
+$('soon').addEventListener('click', () => { wake(); $('soon').blur(); shutTip(); sfx.tick(); say('The Frosty Hills.|Coming soon!'); });
+
 
 // Each stop is a thick button: green when done, yellow when it is next, grey while it is closed.
 const CHIP = (s, x, y, w, n, tone) => { s.part(s.rr(x, y, x + w - 1, y + 10, 2), ...tone, INK, 1); if (n !== '') { const c = NUM5[n].split(' '); c.forEach((row, j) => [...row].forEach((v, i) => { if (v === '#') s.dot('#ffffff', [x + (w - 5 >> 1) + i, y + 2 + j]); })); } };
@@ -153,12 +174,12 @@ function pressStop(i) {
     const f = document.createElement('div'); f.className = 'plus'; f.textContent = '+15'; f.style.left = way.at[i].x + 'px'; f.style.top = way.at[i].y - 30 * way.s + 'px'; $('way').append(f); setTimeout(() => f.remove(), 1500);
     return;
   }
-  if (tipFor === i && !$('tip').hidden && isOpen(i) && d.k === 'level') return startLevel(d.n); // a second tap on the stop starts it too
+  if (tipFor === i && !$('tip').hidden && isOpen(i) && d.k === 'level') return enterLevel(d.n); // a second tap on the stop starts it too
   if (!isOpen(i)) { sfx.bonk(); poke(b, 'nope'); } else sfx.tick();
   showTip(i);
 }
 $('stops').addEventListener('click', (e) => { const b = e.target.closest('.stop'); if (!b) return; wake(); b.blur(); if (held) { held = false; return; } pressStop(+b.dataset.i); });
-$('tip').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; wake(); b.blur(); if (b.dataset.do === 'say') say($('tip').dataset.words); else if (STOPS[tipFor].k === 'camp') openTale(ENDING, openTrail); else startLevel(STOPS[tipFor].n); });
+$('tip').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; wake(); b.blur(); if (b.dataset.do === 'say') say($('tip').dataset.words); else if (STOPS[tipFor].k === 'camp') openTale(ENDING, openTrail); else enterLevel(STOPS[tipFor].n); });
 $('way').addEventListener('click', (e) => { if (e.target === $('ground')) shutTip(); });
 // For grown-ups: holding a closed stop for three seconds opens every level.
 let held = false, holding = 0;

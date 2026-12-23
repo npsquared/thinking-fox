@@ -79,6 +79,7 @@ function frame() {
   for (const c of L.ch) if (c.anim) paintFlying(cx, c);
   if (P.hold && active) { const w = P.hold.v * active.q.U; paintLog(cx, P.x - w / 2, P.y - 112, w, P.hold.v, 0); }
   if (L.hat && L.hat.found && L.hat.fly < 1) paintHatFlight(cx, L.hat);
+  paintDrift(cx, x0, y0, x1, y1);
   paintGuides(cx);
   for (const b of bits) { cx.globalAlpha = Math.min(1, b.t * 3); const q = b.r > 7 ? 3 : 2; cx.fillStyle = b.c; cx.fillRect(Math.round(b.x * PX) / PX, Math.round(b.y * PX) / PX, q / PX, q / PX); }
   for (const f of floaters) { cx.globalAlpha = Math.min(1, f.t * 2); pix(cx, words(f.text, '#ffc928', INK, 1), f.x, f.y); }

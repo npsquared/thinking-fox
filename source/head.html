@@ -139,6 +139,7 @@ svg { display: block; }
 .stop.now canvas, .stop.ready canvas { animation: bob 1.3s ease-in-out infinite; }
 .stop .hat { position: absolute; top: -38%; }
 .stop.stamp canvas { animation: pop .55s; }
+#soon { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; background: none; }
 .stop.nope canvas { animation: nope .3s; }
 .stop span { position: absolute; left: 50%; top: 86%; transform: translateX(-50%); display: flex; }
 .stop span svg { width: 28px; height: 28px; margin: 0 -2px; } .stop span svg:nth-child(2) { margin-top: 6px; }
@@ -259,7 +260,7 @@ h1 { margin: 0; line-height: 0; }
     <span><button class="round" id="back" aria-label="Back to the start"><svg><use href="#i-back"/></svg></button><h2>Adding</h2></span>
     <button class="money" id="hats3" aria-label="Berries and hats"><svg><use href="#i-berry"/></svg><span id="purse3">0</span><canvas></canvas></button>
   </div></div>
-  <div id="way"><canvas id="ground" aria-hidden="true"></canvas><div id="stops"></div><canvas id="walker" aria-hidden="true"></canvas><div id="tip" hidden></div></div>
+  <div id="way"><canvas id="ground" aria-hidden="true"></canvas><div id="stops"></div><button id="soon" aria-label="The Frosty Hills. Coming soon!"></button><canvas id="walker" aria-hidden="true"></canvas><div id="tip" hidden></div></div>
 </section>
 
 <section class="over dim" id="paused" hidden>
@@ -273,6 +274,7 @@ h1 { margin: 0; line-height: 0; }
   <div class="sheet"><h2 id="cheer">You did it!</h2>
     <div id="stars" role="img"></div>
     <div class="money"><svg><use href="#i-berry"/></svg><span id="won"></span><canvas id="wonhat"></canvas></div>
+    <div class="money" id="gift" hidden><canvas></canvas><span>Tool belt!</span></div>
     <div class="row"><button class="big" id="next">Next</button><button class="big sm" id="again">Play again</button></div>
     <div class="row"><button class="big sm" id="hats2">Hats</button><button class="round" data-say="done" aria-label="Read it aloud"><svg><use href="#i-speak"/></svg></button></div>
   </div>

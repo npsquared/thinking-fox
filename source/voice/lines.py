@@ -6,7 +6,7 @@ src = lambda n: open(os.path.join(here, '..', n)).read()
 def lines():
     out = []
     add = lambda *a: out.extend(a)
-    for text in re.findall(r"text: '([^']*)'", src('tale.js')): add(*text.split('|'))
+    for text in re.findall(r"text: '([^']*)'", src('tale.js') + src('chapters.js')): add(*text.split('|'))
     for name, about, story in re.findall(r"name: '([^']*)', about: '([^']*)', story: \"([^\"]*)\"", src('levels.js')):
         add(name + '.', about + ('' if about[-1] in '!.' else '.'), story)
     n = range(1, 21)
@@ -22,6 +22,7 @@ def lines():
     add(*[t for t in re.findall(r"'([A-Z][^']*[!?])'", task)], 'Too few! Count them!', 'Too many! Count them!', 'Too long! Count!', 'Too short! Count!')
     add(*[f'You found the {name.lower()}!' for name in re.findall(r"name: '([^']*)', level:", src('wear.js'))], *[f'Find it on stop {i}.' for i in range(1, 8)])
     add('Look for the wiggly bush!', 'A hat is still hiding there.', 'Something is wiggling in that bush!')
+    add('Bucky has a present for you!', 'You got a tool belt!', 'The Frosty Hills.', 'Coming soon!')
     add('Not yet!', 'All empty!', 'You took the berries.', 'Everyone is home!', 'Now get 3 stars on every stop.', 'The camp.', 'Finish every stop to get here.')
     return list(dict.fromkeys(out))
 

@@ -1,5 +1,6 @@
 // ---------- Fip the fox ----------
 const FUR = ['#f5822a', '#ffac54', '#c9541c'], SNOW = ['#fff0d8', '#ffffff', '#e2bd97'], SOCK = ['#5a2a2a', '#7a3f3a', '#3c1a22'], TEAL = ['#2aa198', '#5fd8c8', '#187068'], CAPE = ['#3a86ea', '#7fb4ff', '#24519f'], SCARF = ['#ef3f3f', '#ff8a7a', '#a8231f'];
+const hammer = (s, x, y) => { s.part(s.rect(x, y, x, y + 5), '#e0a45e', null, null, INK); s.part(s.rect(x - 2, y - 1, x + 2, y + 1), '#b9c4cc', '#e2e9ee', '#7f8c99', INK); };
 // step: 0 stands, 1 and 3 have a foot forward, 2 passes. Hats sit at the same place on every head.
 function foxArt(o) {
   const s = new Art(52, 66, 8, 28), { dir, step } = o, up = o.joy || o.carry, lift = step === 2 || step === 4 ? -1 : 0, foot = step === 1 ? [-3, 0] : step === 3 ? [0, -3] : [0, 0], coat = o.outfit === 'vest' ? TEAL : FUR, sleeve = o.outfit === 'vest' ? TEAL : ['#dd6a20', '#ffac54', '#a8431a'];
@@ -20,6 +21,7 @@ function foxArt(o) {
     s.dot('#ff8f7a', [9, y(18)], [10, y(18)], [11, y(18)]); s.part(s.rect(31, y(14), 34, y(16)), INK); s.dot(INK, [27, y(20)], [28, y(21)], [29, y(21)], [30, y(20)]); if (o.joy) s.part(s.rect(27, y(21), 30, y(22)), '#d8443c');
     if (o.outfit === 'scarf') { s.part(P2([10, 23], [0, 22 + w * 3], [-4, 26 - w * 3], [1, 28 - w], [10, 26]), '#c92a2a', '#ef5a4a', '#8a1a1a', INK); s.part(R(8, 23, 24, 26, 1), ...SCARF, INK); }
     if (o.outfit === 'cape') s.part(R(10, 23, 22, 24, 0), ...GOLD, INK);
+    if (o.outfit === 'belt') { s.part(R(9, 28, 23, 30, 0), ...POLE, INK); s.part(R(19, 28, 21, 30, 0), ...GOLD); hammer(s, 13, y(29)); }
   } else {
     const back = dir === 'back', wag = step === 1 ? 1 : 0;
     const tail = () => { s.part(P2([18, 30], [27, 32], [33, 28], [35 + wag, 20], [33 + wag, 13], [29, 10], [26, 16], [27, 22], [20, 25]), ...FUR, INK); s.part(P2([35 + wag, 20], [33 + wag, 13], [29, 10], [27, 16], [30, 16], [31, 20]), ...SNOW); };
@@ -37,6 +39,7 @@ function foxArt(o) {
     }
     if (o.outfit === 'scarf') { s.part(R(8, 23, 23, 26, 1), ...SCARF, INK); if (!back) s.part(R(19, 26, 23, 32, 1), '#c92a2a', '#ef5a4a', '#8a1a1a', INK); }
     if (o.outfit === 'cape' && !back) s.part(R(10, 23, 21, 24, 0), ...GOLD, INK);
+    if (o.outfit === 'belt') { s.part(R(9, 28, 22, 30, 0), ...POLE, INK); if (!back) { s.part(R(14, 28, 17, 30, 0), ...GOLD); hammer(s, 11, y(29)); } }
   }
   hatOn(s, o.hat, dir === 'back', lift); return s.done(16, 37);
 }
