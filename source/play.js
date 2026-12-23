@@ -182,14 +182,14 @@ function loseHeart() {
   return false;
 }
 function placeFox(p) { Object.assign(P, { x: p.x, y: p.y, vx: 0, vy: 0, hurt: 1, hold: null, cut: null, stuck: 0, moving: false, dir: 'front', trail: [] }); }
-function startLevel(n = level) {
+function startLevel(n = level, told = false) {
   loadLevel(n); L = buildLevel(); L.hat = hideHat(); for (const p of L.pals) p.isle = isleOf(p.x, p.y);
   active = null; hideCard(); bits = []; floaters.length = 0; lastHere = 'A';
   P.hearts = 5; P.spawn = M.start; placeFox(M.start); P.hurt = 0; cam.snap = true;
   $('prize').hidden = true; drawHearts(); drawPals(); $('coins').textContent = save.coins;
   for (const id of ['title', 'done', 'paused', 'wardrobe', 'trail']) $(id).hidden = true; shutTip();
   $('hud').hidden = false; $('pads').hidden = !touchy;
-  mode = 'play'; tuneStep = 0; wake(); say(LEVELS[n].story);
+  mode = 'play'; tuneStep = 0; wake(); say(told ? titleOf(LEVELS[n]) : LEVELS[n].story);
 }
 
 // ---------- the paw button: one button does everything ----------
@@ -401,8 +401,9 @@ function finish() {
   const id = LEVELS[level].id; if (!save.done[id]) fresh = level; save.done[id] = Math.max(save.done[id] || 0, n); store(); sfx.win(); puff(P.x, P.y - 100, 60, PARTY, 480);
   $('stars').innerHTML = [0, 1, 2].map((i) => `<svg class="${i < n ? 'won' : 'empty'}" style="animation-delay:${.3 + i * .35}s;"><use href="#i-star"/></svg>`).join('');
   $('stars').setAttribute('aria-label', n + ' of 3 stars');
-  $('won').textContent = '+' + L.earned; const lost = !owns(hatOf(level)); hatIcon($('wonhat'), hatOf(level), crisp(rem() * 2.4 / 32));
-  $('done').dataset.words = `Hooray! All our friends are safe!|You got ${n} star${n > 1 ? 's' : ''}!${lost ? '|A hat is still hiding there.|Look for the wiggly bush!' : ''}`; say($('done').dataset.words);
+  $('won').textContent = '+' + L.earned; const lost = !owns(hatOf(level)), gift = id === GIFT.gift && !owns(GIFT); hatIcon($('wonhat'), hatOf(level), crisp(rem() * 2.4 / 32));
+  $('gift').hidden = !gift; if (gift) { save.owned.push(GIFT.id); save.outfit = GIFT.id; store(); const g = fit($('gift').querySelector('canvas'), 44, 40, crisp(rem() * 3 / 40)); g.clearRect(0, 0, 44, 40); g.translate(20, 38); paintFox(g, { dir: 'front', face: 1, run: 0, t: 1, hat: '', outfit: GIFT.id }); }
+  $('done').dataset.words = `Hooray! All our friends are safe!|You got ${n} star${n > 1 ? 's' : ''}!${gift ? '|Bucky has a present for you!|You got a tool belt!' : ''}${lost ? '|A hat is still hiding there.|Look for the wiggly bush!' : ''}`; say($('done').dataset.words);
   setTimeout(() => { if (mode === 'done') { $('done').hidden = false; $('hud').hidden = $('prize').hidden = $('pads').hidden = card.hidden = true; } }, 1800);
 }
 

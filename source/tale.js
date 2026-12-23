@@ -1,16 +1,18 @@
 // ---------- the story: why Fip is out in the jungle ----------
+const BOOM = 4.4; // seconds until the recorded ACHOO
 const PAL_NAMES = ['Tilly', 'Percy', 'Dot'];
 const TALE = [
   { at: 'camp', text: 'Meet Fip the fox!|Fip is camping with three best friends:|Tilly the turtle, Percy the piglet and Dot the chick.' },
-  { at: 'sneeze', text: 'But Ellie the elephant has a tickly nose.|Ah... ah... ACHOO!|What a giant sneeze!' },
+  { at: 'sneeze', boom: BOOM, text: 'But Ellie the elephant has a tickly nose.|Ah... ah... ACHOO!|What a giant sneeze!' },
   { at: 'lost', text: 'Whoosh! It blew our friends all over the jungle islands.|It broke the bridges and blew away the hats, too!' },
   { at: 'help', text: 'Will you help Fip find them?|Fix the bridges with number logs, and bring our friends back to camp!' },
 ];
 const ENDING = [
   { at: 'home', text: 'Hooray! Tilly, Percy and Dot are safe at camp.|Ellie has a big hanky now, so no more giant sneezes.' },
-  { at: 'party', text: 'Time for marshmallows!|You and Fip make a great team.|Ah... ah... oh no, Ellie!' },
+  { at: 'party', text: 'Time for marshmallows!|You and Fip make a great team.' },
+  { at: 'spark', text: 'Look! A tiny bit of glowing fluff floats by.|It lands right on Ellie.|So that is the tickle!' },
+  { at: 'hills', text: 'But where does the fluff come from?|It floats down from the Frosty Hills, far away.|Ah... ah... oh no, Ellie!' },
 ];
-const BOOM = 4.4; // seconds until the recorded ACHOO
 let tale = null, page = 0, pageAt = 0, afterTale = null;
 function openTale(pages, then) {
   mode = 'story'; tale = pages; afterTale = then; hush(); shutTip();
@@ -20,9 +22,9 @@ function openTale(pages, then) {
 function turnPage(n) {
   if (n >= tale.length) return closeTale();
   page = n; pageAt = clock; const p = tale[n];
-  $('told').textContent = p.text.replace(/\|/g, ' '); $('onward').textContent = n < tale.length - 1 ? 'Next' : tale === TALE ? "Let's go!" : 'The end';
-  $('dots').innerHTML = tale.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('');
-  if (p.at === 'sneeze') setTimeout(() => { if (mode === 'story' && page === n && tale === TALE) sfx.sneeze(); }, BOOM * 1000);
+  $('told').textContent = p.text.replace(/\|/g, ' '); $('onward').textContent = n < tale.length - 1 ? 'Next' : p.at === 'hills' ? 'The end' : "Let's go!";
+  $('dots').innerHTML = tale.length > 8 ? '' : tale.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('');
+  const told = tale; if (p.boom) setTimeout(() => { if (mode === 'story' && page === n && tale === told) sfx.sneeze(); }, p.boom * 1000);
   say(p.text);
 }
 function closeTale() { hush(); $('story').hidden = true; tale = null; afterTale(); }
@@ -49,6 +51,7 @@ function meadow(g, X, Y, dusk) {
 const sea = (g, X, Y) => paintWater(g, -X, -Y, X, Y, MEADOW);
 const islet = (g, x, y, rx, ry) => { const a = Math.round(rx * stage), b = Math.round(ry * stage); pix(g, keep(`islet${a},${b}`, () => { const s = new Art(a * 2 + 8, b * 2 + 14, a + 4, b + 4), m = s.ell(-a, -b, a, b), low = s.or(m, s.ell(-a, -b + 5, a, b + 5)); s.part(s.grow(s.grow(low)), '#d6f4ff'); s.part(low, '#a8663a', null, '#74421f', INK); turf(s, seeded(a * 7 + b), MEADOW, m); const i1 = inset(s, m, 1), i5 = inset(s, i1, 3); s.part(m.map((v, i) => v && !i5[i] ? 1 : 0), '#f5dc9a'); s.part(m.map((v, i) => v && !i1[i] ? 1 : 0), '#d9b56a'); return s.done(0, 0); }), x, y); };
 const cry = (g, text, x, y, k) => pix(g, words(text, '#ffc928', INK, k, '#fff2a8', '#e8902a'), x, y);
+const gust = (g, x, y, d) => { const n = Math.round(d * 10); pix(g, keep('gust' + n, () => { const s = new Art(100, 90, 0, 45); for (let i = 0; i < 7; i++) { const a = -.5 + i * .16, R = 20 + n / 10 * (45 + i % 3 * 14); s.part(s.poly([Math.cos(a) * 8, Math.sin(a) * 8], [Math.cos(a) * R, Math.sin(a) * R - 2], [Math.cos(a) * R, Math.sin(a) * R + 2]), '#ffffff', null, '#cfe9ff'); } return s.done(0, 0); }), x, y); };
 const SCENE = {
   camp(g, t, X, Y) {
     meadow(g, X, Y); paintCamp(g, -196, 40, true); paintFire(g, 26, 118);
@@ -59,8 +62,7 @@ const SCENE = {
     const boom = t > BOOM, k = boom ? t - BOOM : 0, shake = boom && k < 1.2 && !calm ? Math.sin(t * 60) * 5 : 0, back = boom || calm ? 0 : Math.min(3, Math.floor(t * .8)) * -4;
     meadow(g, X, Y); g.save(); g.translate(shake, 0); paintElephant(g, -190 + back, 140, { flip: true, solved: false, mood: boom ? 'boom' : t > 1.5 ? 'tickle' : '' });
     if (boom) {
-      const d = calm ? 1 : Math.min(1, k * 1.6), n = Math.round(d * 10);
-      pix(g, keep('gust' + n, () => { const s = new Art(100, 90, 0, 45); for (let i = 0; i < 7; i++) { const a = -.5 + i * .16, R = 20 + n / 10 * (45 + i % 3 * 14); s.part(s.poly([Math.cos(a) * 8, Math.sin(a) * 8], [Math.cos(a) * R, Math.sin(a) * R - 2], [Math.cos(a) * R, Math.sin(a) * R + 2]), '#ffffff', null, '#cfe9ff'); } return s.done(0, 0); }), 14, 18);
+      const d = calm ? 1 : Math.min(1, k * 1.6); gust(g, 14, 18, d);
       [0, 1, 2].forEach((i) => friend(g, i, 110 + d * 56 + i * 32, [84, 4, -66][i] - d * 40, 1, calm ? .4 : t * (3 + i), 1));
       cry(g, 'ACHOO!', 62, -128, Math.max(1, Math.round((.4 + d * .6) * 3 * stage / .3)));
     } else { [[140, 60], [230, 90], [170, 150]].forEach(([x, y], i) => friend(g, i, x, y, -1)); cry(g, t > BOOM - 1.1 ? 'Ah..ah..' : 'Ah..', 90, -116, 2); }
@@ -82,12 +84,11 @@ const SCENE = {
   home(g, t, X, Y) {
     meadow(g, X, Y); paintCamp(g, 190, 10, true); paintElephant(g, -200, 118, { flip: true, solved: true });
     const w = calm ? 0 : Math.floor(t * 5) % 2; pix(g, keep('hanky' + w, () => { const s = new Art(24, 22); s.part(s.poly([2, 3], [12, w ? 1 : 4], [21, 2], [20, 12], [22, 19], [12, w ? 16 : 19], [3, 18], [4, 10]), '#ffffff', null, '#cfd8ee', INK, 2); s.dot('#ff8ac2', [8, 8], [9, 8], [8, 9], [9, 9], [15, 12], [16, 12], [15, 13], [16, 13]); return s.done(2, 18); }), -20, -66);
-    hero(g, 14, 148, { joy: true }); [[106, 142], [196, 106], [256, 150]].forEach(([x, y], i) => friend(g, i, x, y, -1, 0, bounce(t, i)));
+    paintBeaver(g, { x: 122, y: 92, yay: 1 }); hero(g, 14, 148, { joy: true }); [[106, 142], [196, 106], [256, 150]].forEach(([x, y], i) => friend(g, i, x, y, -1, 0, bounce(t, i)));
   },
   party(g, t, X, Y) {
-    meadow(g, X, Y, true); shade(g, 0, 110, 130, 30, '#ffe26a30'); paintElephant(g, -222, 46, { flip: true, solved: false, mood: t > 3.4 ? 'tickle' : '' }); paintFire(g, 0, 118);
+    meadow(g, X, Y, true); shade(g, 0, 110, 130, 30, '#ffe26a30'); paintElephant(g, -222, 46, { flip: true, solved: false, mood: '' }); paintFire(g, 0, 118);
     const treat = (x, y, dir) => pix(g, keep('treat', () => { const s = new Art(26, 24); s.draw('#7a4520', [[2, 21], [17, 7]], 2); s.part(s.rr(14, 2, 21, 9, 2), '#ffffff', null, '#e2d3c0', INK); return s.done(2, 21); }), x, y, dir < 0);
-    hero(g, -120, 140, { joy: true, carry: true }); treat(-88, 84, 1); [[120, 134], [204, 98], [240, 156]].forEach(([x, y], i) => friend(g, i, x, y, -1, 0, bounce(t, i))); treat(98, 104, -1);
-    if (t > 3.4) cry(g, 'Ah...', 130, -110, 2);
+    hero(g, -120, 140, { joy: true, carry: true }); treat(-88, 84, 1); [[120, 134], [204, 98], [240, 156]].forEach(([x, y], i) => friend(g, i, x, y, -1, 0, bounce(t, i))); treat(98, 104, -1); paintBeaver(g, { x: 34, y: 14, yay: 1 });
   },
 };

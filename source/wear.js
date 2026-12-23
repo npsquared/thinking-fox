@@ -5,12 +5,13 @@ const WEAR = [
   { id: 'frog', kind: 'hat', name: 'Frog hat', level: 'share', isle: 'D' }, { id: 'spin', kind: 'hat', name: 'Propeller hat', level: 'three', isle: 'D' },
   { id: 'builder', kind: 'hat', name: 'Builder hat', level: 'beaver', isle: 'C' }, { id: 'wizard', kind: 'hat', name: 'Wizard hat', level: 'way', isle: 'G' },
   { id: 'unicorn', kind: 'hat', name: 'Unicorn hat', level: 'trip', isle: 'D' },
+  { id: 'belt', kind: 'outfit', name: 'Tool belt', gift: 'beaver' }, // a present from Bucky for finishing his level
   { id: 'cap', kind: 'hat', name: 'Explorer hat', cost: 20 }, { id: 'scarf', kind: 'outfit', name: 'Scarf', cost: 30 },
   { id: 'party', kind: 'hat', name: 'Party hat', cost: 40 }, { id: 'flower', kind: 'hat', name: 'Flowers', cost: 60 },
   { id: 'cape', kind: 'outfit', name: 'Cape', cost: 80 }, { id: 'pirate', kind: 'hat', name: 'Pirate hat', cost: 100 },
   { id: 'vest', kind: 'outfit', name: 'Star shirt', cost: 120 }, { id: 'crown', kind: 'hat', name: 'Crown', cost: 200 },
 ];
-const LOST = WEAR.filter((w) => w.level), hatOf = (n) => LOST.find((w) => w.level === LEVELS[n].id), owns = (w) => save.owned.includes(w.id);
+const LOST = WEAR.filter((w) => w.level), GIFT = WEAR.find((w) => w.gift), hatOf = (n) => LOST.find((w) => w.level === LEVELS[n].id), owns = (w) => save.owned.includes(w.id);
 // A hat hides in the bush that is furthest from the paths, as long as the fox can walk up to it.
 const bushes = [];
 function hideHat() {
@@ -54,14 +55,14 @@ function openShop(from) {
 function drawShop() {
   $('purse2').textContent = save.coins;
   const tile = (w) => {
-    const own = owns(w), worn = save[w.kind] === w.id, n = LEVELS.findIndex((d) => d.id === w.level) + 1;
-    return `<button data-id="${w.id}" class="${worn ? 'worn' : own ? '' : n ? 'lost' : save.coins < w.cost ? 'poor' : ''}" aria-label="${n && !own ? `A hat to find on stop ${n}` : w.name + ', ' + (worn ? 'wearing' : own ? 'yours' : w.cost + ' berries')}"><canvas></canvas><span class="tag">${worn ? 'On' : own ? 'Wear' : n ? `<b>Stop ${n}</b>` : icon('berry') + w.cost}</span></button>`;
+    const own = owns(w), worn = save[w.kind] === w.id, n = LEVELS.findIndex((d) => d.id === (w.level || w.gift)) + 1;
+    return `<button data-id="${w.id}" class="${worn ? 'worn' : own ? '' : n ? 'lost' : save.coins < w.cost ? 'poor' : ''}" aria-label="${n && !own ? w.gift ? `A present for finishing stop ${n}` : `A hat to find on stop ${n}` : w.name + ', ' + (worn ? 'wearing' : own ? 'yours' : w.cost + ' berries')}"><canvas></canvas><span class="tag">${worn ? 'On' : own ? 'Wear' : n ? `<b>Stop ${n}</b>` : icon('berry') + w.cost}</span></button>`;
   };
-  $('shop').innerHTML = `<h3>Find them <span>${LOST.filter(owns).length}/${LOST.length}</span></h3><div>${LOST.map(tile).join('')}</div><h3>Get them with berries</h3><div>${WEAR.filter((w) => !w.level).map(tile).join('')}</div>`;
+  $('shop').innerHTML = `<h3>Find them <span>${[...LOST, GIFT].filter(owns).length}/${LOST.length + 1}</span></h3><div>${[...LOST, GIFT].map(tile).join('')}</div><h3>Get them with berries</h3><div>${WEAR.filter((w) => w.cost).map(tile).join('')}</div>`;
   for (const b of $('shop').querySelectorAll('button')) {
     const w = WEAR.find((v) => v.id === b.dataset.id), el = b.querySelector('canvas'), g = fit(el, 52, 60, Math.min(crisp((H < 520 ? 62 : 100) / 60), Math.max(1, Math.floor((b.clientWidth - 6) / 52 * dpr)) / dpr));
     g.translate(23, 59);
-    paintFox(g, { dir: 'side', face: 1, run: 0, t: 1, hat: '', outfit: '', [w.kind]: w.id }); if (w.level && !owns(w)) shadow(g);
+    paintFox(g, { dir: 'side', face: 1, run: 0, t: 1, hat: '', outfit: '', [w.kind]: w.id }); if (!w.cost && !owns(w)) shadow(g);
   }
 }
 $('shop').addEventListener('click', (e) => {
@@ -69,7 +70,7 @@ $('shop').addEventListener('click', (e) => {
   const w = WEAR.find((v) => v.id === b.dataset.id);
   wake();
   if (!owns(w)) {
-    if (w.level || save.coins < w.cost) { sfx.bonk(); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = 'nope .3s'; if (w.level) say(`Find it on stop ${LEVELS.findIndex((d) => d.id === w.level) + 1}.|Look for the wiggly bush!`); return; }
+    if (!w.cost || save.coins < w.cost) { sfx.bonk(); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = 'nope .3s'; if (w.gift) say(`First finish stop ${LEVELS.findIndex((d) => d.id === w.gift) + 1}.|Bucky has a present for you!`); if (w.level) say(`Find it on stop ${LEVELS.findIndex((d) => d.id === w.level) + 1}.|Look for the wiggly bush!`); return; }
     save.coins -= w.cost; save.owned.push(w.id); save[w.kind] = w.id; sfx.yes();
   } else { save[w.kind] = save[w.kind] === w.id ? '' : w.id; sfx.apple(); }
   store(); drawShop(); $('shop').querySelector(`[data-id="${w.id}"]`).focus({ preventScroll: true });

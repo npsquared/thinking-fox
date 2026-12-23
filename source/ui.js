@@ -10,7 +10,7 @@ function pause(on) {
   else if (!on && mode === 'paused') { mode = 'play'; $('paused').hidden = true; }
 }
 const tap = (id, fn) => $(id).addEventListener('click', () => { wake(); $(id).blur(); fn(); });
-tap('play', () => { if (save.told) openTrail(); else openTale(TALE, tellOnce); }); tap('tell', () => openTale(TALE, tellOnce)); tap('onward', () => turnPage(page + 1)); tap('skip', closeTale); tap('retell', () => say(tale[page].text)); tap('again', () => startLevel()); tap('restart', () => startLevel()); tap('next', openTrail);
+tap('play', () => { if (save.told) openTrail(); else openTale(TALE, tellOnce); }); tap('tell', () => openTale(storySoFar(), tellOnce)); tap('onward', () => turnPage(page + 1)); tap('skip', closeTale); tap('retell', () => say(tale[page].text)); tap('again', () => startLevel()); tap('restart', () => startLevel()); tap('next', openTrail);
 tap('home', openTrail); tap('back', goHome); tap('resume', () => pause(false)); tap('pause', () => pause(true));
 tap('hats', () => openShop('title')); tap('hats2', () => openShop('done')); tap('hats4', () => openShop('paused')); tap('hats3', () => { shutTip(); openShop('trail'); });
 tap('shut', () => { $('wardrobe').hidden = true; $(shopFrom).hidden = false; $('purse3').textContent = save.coins; });

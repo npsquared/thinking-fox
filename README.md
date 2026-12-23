@@ -13,6 +13,8 @@ The whole game is one file, `index.html`, with the pictures, music and voice ins
 - Questions get harder or easier to suit the child.
 - Each level gives up to three stars.
 - One hat hides in a wiggly bush on every level. Fip puts it on, and it joins the collection on the Hats page. More hats can be bought with berries.
+- Before each new level, a short picture story shows how Ellie's friends try to stop her sneezes. The ending gives the first clue about where the tickle comes from.
+- Bucky the beaver gives Fip a tool belt for finishing stop 5.
 - A storyteller reads the story aloud. The speaker button reads out any question.
 
 ## Levels
