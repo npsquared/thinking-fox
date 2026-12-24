@@ -84,7 +84,7 @@ const INKS = ['a', 'b', 'c'];
 function drawEq(t) {
   const q = t.q, c = t.fc, op = (x) => `<span>${x}</span>`, ask = '<span class="q">?</span>', fetch = t.type === 'fetch';
   const small = (fetch || single(t)) && q.sum <= 10 && !hint;
-  const num = (n, i) => `<span class="g ${INKS[i % 3]}"><b>${n}</b>${small ? `<span class="pics${fetch ? '' : ' bar'}" style="grid-template-columns:repeat(${Math.min(fetch && H > W ? 3 : 5, n)},auto)">${(fetch ? icon('apple') : '<i></i>').repeat(n)}</span>` : ''}</span>`;
+  const num = (n, i) => `<span class="g ${INKS[i % 3]}"><b>${n}</b>${small ? `<span class="pics${fetch ? '' : ' bar'}" style="grid-template-columns:repeat(${Math.min(5, n)},auto)">${(fetch ? icon('apple') : '<i></i>').repeat(n)}</span>` : ''}</span>`;
   let h;
   if (P.cut) h = op(P.cut.l.v) + op('=') + num(P.cut.at, 0) + op('+') + num(P.cut.l.v - P.cut.at, 1);
   else if (fetch || single(t)) {
@@ -103,7 +103,7 @@ function drawEq(t) {
 function drawChart(t) {
   const el = $('chart'), ks = [...new Set(t.ch.flatMap((c) => [c.from, c.to]))], cs = ks.map((k) => ISLES[k].col), rs = ks.map((k) => ISLES[k].row), c0 = Math.min(...cs), r0 = Math.min(...rs);
   const gx = 48, gy = rs.every((r) => r - r0 < 2) ? 42 : 27, side = cs.every((v) => v === c0) ? 22 : 0, pos = (k) => [17 + side + (ISLES[k].col - c0) * gx, 18 + (ISLES[k].row - r0) * gy], w = 35 + side + (Math.max(...cs) - c0) * gx, h = 30 + (Math.max(...rs) - r0) * gy;
-  const g = fit(el, w, h, crisp(rem() * (h > w ? 7 : 5.8) / h)); g.clearRect(0, 0, w, h);
+  const g = fit(el, w, h, crisp(rem() * (h > w ? 5.6 : 4.4) / h)); g.clearRect(0, 0, w, h);
   for (const c of t.ch) {
     const [x, y] = pos(c.from), [X, Y] = pos(c.to), up = X === x, n = Math.abs(X - x) + Math.abs(Y - y), tone = c.full ? WOOD : ['#8fd8f5', '#d4f4ff', '#4aa8d8'];
     pix(g, keep(['way', up, n, tone[0]].join(), () => { const s = up ? new Art(7, n) : new Art(n, 7); s.part(up ? s.rect(1, -1, 5, n) : s.rect(-1, 1, n, 5), ...tone, INK); return s.done(up ? 3 : 0, up ? 0 : 3); }), Math.min(x, X), Math.min(y, Y));
@@ -134,7 +134,7 @@ function showHint(t, text) {
     const p = edge.findIndex((e) => i < e), text2 = gap ? (p ? i - first + 1 : '') : i + 1;
     return `<i class="${INKS[p]}" style="animation-delay:${(.3 + i * step).toFixed(2)}s">${text2}</i>`;
   }).join('');
-  $('count').style.gridTemplateColumns = `repeat(${Math.min(t.type === 'fetch' ? 5 : 10, sum)}, auto)`;
+  $('count').style.gridTemplateColumns = `repeat(${Math.min(10, sum)}, auto)`;
   $('count').hidden = false;
 }
 function solve(t, x, y) {
