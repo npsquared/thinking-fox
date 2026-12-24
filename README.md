@@ -37,8 +37,8 @@ For grown-ups: hold a locked stop for three seconds to open every level.
 
 | Keyboard | Touch | Action |
 | --- | --- | --- |
-| Arrows or WASD | Drag on the left side | Walk |
-| Space, Enter or E | Paw button | Pick up, put down, open |
+| Arrows or WASD | Slide a finger, or tap a place | Walk |
+| Space, Enter or E | Tap a log, an apple, a river or Fip, or use the paw button | Pick up, put down, give |
 | R | Speaker button | Read the question aloud |
 | P or Esc | Pause button | Pause |
 | M | Sound button | Sound on or off |

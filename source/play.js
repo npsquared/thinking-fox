@@ -3,7 +3,7 @@ loadLevel(0);
 let mode = 'title', L = buildLevel(), active = null, clock = 0, shown = null, cardOff = 0, hint = 0, lastHere = 'A';
 const P = { x: M.start.x, y: M.start.y, vx: 0, vy: 0, face: 1, dir: 'front', run: 0, moving: false, hearts: 5, hurt: 0, joy: 0, stuck: 0, hold: null, cut: null, spawn: M.start, trail: [] };
 const cam = { x: P.x, y: P.y, z: 1 };
-const keys = { left: false, right: false, up: false, down: false }, stick = { x: 0, y: 0 };
+const keys = { left: false, right: false, up: false, down: false };
 let bits = [];
 function puff(x, y, n, cols, pow = 220) {
   for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = pow * (.4 + Math.random() * .8); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - pow * .5, r: 4 + Math.random() * 6, c: pick(cols), t: .6 + Math.random() * .4 }); }
@@ -168,7 +168,7 @@ function readAloud() {
   say(`${now}This river is ${c.need} steps wide.|` + (t.type === 'route' ? 'There are two ways to go, but only enough logs for one.' : t.type === 'share' ? 'Use the same pile of logs for both rivers.' : t.beaver ? 'Bucky can cut a log in two.' : 'Put logs together to make it.') + (task ? '|' + task : ''));
 }
 function loseHeart() {
-  P.hearts--; P.hurt = 1.6; drawHearts(P.hearts);
+  goal = route = null; P.hearts--; P.hurt = 1.6; drawHearts(P.hearts);
   if (P.hearts > 0) return true;
   mode = 'over'; $('iris').hidden = false; hideCard();
   setTimeout(() => {
@@ -181,7 +181,7 @@ function loseHeart() {
   }, 1500);
   return false;
 }
-function placeFox(p) { Object.assign(P, { x: p.x, y: p.y, vx: 0, vy: 0, hurt: 1, hold: null, cut: null, stuck: 0, moving: false, dir: 'front', trail: [] }); }
+function placeFox(p) { goal = route = null; Object.assign(P, { x: p.x, y: p.y, vx: 0, vy: 0, hurt: 1, hold: null, cut: null, stuck: 0, moving: false, dir: 'front', trail: [] }); }
 function startLevel(n = level, told = false) {
   loadLevel(n); L = buildLevel(); L.hat = hideHat(); for (const p of L.pals) p.isle = isleOf(p.x, p.y);
   active = null; hideCard(); bits = []; floaters.length = 0; lastHere = 'A';
@@ -189,7 +189,7 @@ function startLevel(n = level, told = false) {
   $('prize').hidden = true; drawHearts(); drawPals(); $('coins').textContent = save.coins;
   for (const id of ['title', 'done', 'paused', 'wardrobe', 'trail']) $(id).hidden = true; shutTip();
   $('hud').hidden = false; $('pads').hidden = !touchy;
-  mode = 'play'; tuneStep = 0; wake(); say(told ? titleOf(LEVELS[n]) : LEVELS[n].story);
+  mode = 'play'; tuneStep = 0; wake(); say((told ? titleOf(LEVELS[n]) : LEVELS[n].story) + (touchy && !save.guided ? '|Touch Fip, and slide your finger to walk!' : ''));
 }
 
 // ---------- the paw button: one button does everything ----------
@@ -304,7 +304,8 @@ function tick(dt) {
   P.hurt = Math.max(0, P.hurt - dt); P.stuck = Math.max(0, P.stuck - dt);
 
   // steering in every direction
-  let wx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) || stick.x, wy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0) || stick.y;
+  let wx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), wy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+  if (wx || wy) goal = null; else [wx, wy] = guide(dt); if (mode !== 'play') return;
   if (P.cut) { moveCut(wx, wy, dt); wx = wy = 0; }
   const m = Math.hypot(wx, wy); if (m > 1) { wx /= m; wy /= m; }
   if (P.stuck > 0) wx = wy = 0;

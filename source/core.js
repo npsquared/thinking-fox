@@ -13,7 +13,7 @@ const icon = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
 // ---------- saved between visits ----------
 const KEY = 'foxmetic';
-const save = { coins: 0, owned: [], hat: '', outfit: '', done: {}, chests: [], free: false, told: false, heard: [], skill: 0, mute: false };
+const save = { coins: 0, owned: [], hat: '', outfit: '', done: {}, chests: [], free: false, told: false, guided: false, heard: [], skill: 0, mute: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* play without saving */ }
 // earlier versions kept stars in a list, or for a single level
 if (save.stars) { save.done.learn = save.stars; delete save.stars; }

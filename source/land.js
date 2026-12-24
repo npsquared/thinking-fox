@@ -128,7 +128,7 @@ function paintFlying(g, c) {
 const ring = (g, x, y, w, h) => pix(g, keep(`ring${w},${h}`, () => { const s = new Art(w + 6, h + 6), o = s.rr(1, 1, w + 3, h + 3, 6), i = s.rr(3, 3, w + 1, h + 1, 4); s.part(o.map((v, n) => v && !i[n] ? 1 : 0), '#ffffff', null, null, '#2b1a2e70'); return s.done(w / 2 + 2 | 0, h / 2 + 2 | 0); }), x, y);
 const bubble = (w, h) => keep(`bub${w},${h}`, () => { const s = new Art(w + 2, h + 8), k = w >> 1; s.part(s.rr(1, 1, w, h, 4), '#ffffff', null, '#cfd8ee', INK); s.part(s.poly([k - 3, h + 1], [k + 4, h + 1], [k, h + 5]), '#ffffff', null, null, INK); s.part(s.rect(k - 3, h - 1, k + 4, h), '#ffffff'); return s.done(k + 1, h / 2 + 1 | 0); });
 function paintGuides(g) {
-  if (mode !== 'play') return;
+  if (mode !== 'play') return; paintFinger(g);
   const d = pawDoes(), n = calm ? 0 : Math.sin(clock * 5) * 4;
   if (P.hold && active && !(d && (d.k === 'lay' || d.k === 'table'))) {
     const t = active, saw = t.beaver && t.beaver.isle === lastHere && !canFinish(t, lastHere) && P.hold.v > 1;
@@ -145,7 +145,7 @@ function paintGuides(g) {
     pix(g, bubble(100, 30), P.x, P.y - 156); L.pals.forEach((p, i) => { g.save(); g.translate(P.x + (i - 1) * 80, P.y - 128); g.globalAlpha = p.found ? 1 : .3; paintPal(g, p.k, 0); g.restore(); });
   }
   const t = nextStop();
-  if (t && !active && Math.hypot(t.x - P.x, t.y - P.y) > 230) { const a = Math.atan2(t.y - P.y, t.x - P.x); arrow(g, P.x + Math.cos(a) * (96 + n), P.y - 44 + Math.sin(a) * (100 + n), a, .85); }
+  if (t && !active && Math.hypot(t.x - P.x, t.y - P.y) > 230) { const to = wayTo(t), a = Math.atan2(to.y - P.y, to.x - P.x); arrow(g, P.x + Math.cos(a) * (96 + n), P.y - 44 + Math.sin(a) * (100 + n), a, .85); }
 }
 function paintHelper(g) { // she wades in and holds the bridge up
   const t = L.tasks.find((k) => k.helper), o = clamp((L.feed.open - .35) / .65, 0, 1); if (!t || !o) return;
