@@ -22,7 +22,7 @@ function setMute(v) {
 }
 tap('mute', () => setMute(!save.mute)); setMute(save.mute);
 
-function letGo() { keys.left = keys.right = keys.up = keys.down = false; stick.x = stick.y = 0; thumb = null; drawStick(); }
+function letGo() { keys.left = keys.right = keys.up = keys.down = false; stopGuide(); }
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'paw', Enter: 'paw', KeyE: 'paw' };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -38,29 +38,18 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k && k !== 'paw') keys[k] = false; });
 
-// Touch: a thumb stick wherever the left thumb lands, and one big paw button on the right.
-let touchy = matchMedia('(pointer: coarse)').matches, thumb = null;
-function drawStick() { $('nub').style.transform = `translate(${stick.x * 32}px, ${stick.y * 32}px)`; $('padL').classList.toggle('on', !!thumb); if (!thumb) $('padL').style.transform = ''; }
+// Touch: a finger guides Fip, and one big paw button on the right does what the bubble shows.
+let touchy = matchMedia('(pointer: coarse)').matches;
 addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'mouse' || mode !== 'play' || e.target.closest('button')) return;
+  if (e.pointerType === 'mouse' || mode !== 'play' || e.target.closest('button, #card')) return;
   if (!touchy) { touchy = true; $('pads').hidden = false; }
   e.preventDefault(); wake();
-  if (e.clientX > W * .6) { paw(); $('padR').classList.add('on'); setTimeout(() => $('padR').classList.remove('on'), 140); return; }
-  if (thumb) return;
-  $('padL').style.transform = '';
-  const r = $('padL').getBoundingClientRect(), cx0 = r.left + r.width / 2, cy0 = r.top + r.height / 2;
-  thumb = { id: e.pointerId, x: cx0, y: cy0 };
-  if (Math.hypot(e.clientX - cx0, e.clientY - cy0) > r.width * .75) { thumb.x = e.clientX; thumb.y = e.clientY; $('padL').style.transform = `translate(${e.clientX - cx0}px, ${e.clientY - cy0}px)`; }
-  steer(e);
+  const r = $('padR').getBoundingClientRect(), pad = 10;
+  if (e.clientX > r.left - pad && e.clientX < r.right + pad && e.clientY > r.top - pad && e.clientY < r.bottom + pad) { paw(); $('padR').classList.add('on'); setTimeout(() => $('padR').classList.remove('on'), 140); return; }
+  fingerDown(e.pointerId, e.clientX, e.clientY); // the newest finger leads, so a resting hand does no harm
 }, { passive: false });
-function steer(e) {
-  if (!thumb || e.pointerId !== thumb.id) return;
-  let x = (e.clientX - thumb.x) / 42, y = (e.clientY - thumb.y) / 42; const d = Math.hypot(x, y);
-  if (d > 1) { x /= d; y /= d; } if (d < .22) x = y = 0;
-  stick.x = x; stick.y = y; drawStick();
-}
-addEventListener('pointermove', steer);
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (thumb && e.pointerId === thumb.id) { thumb = null; stick.x = stick.y = 0; drawStick(); } if (e.pointerType !== 'mouse') wake(); });
+addEventListener('pointermove', (e) => { if (finger && e.pointerId === finger.id) fingerMove(e.clientX, e.clientY); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (finger && e.pointerId === finger.id) fingerUp(t === 'pointercancel'); if (e.pointerType !== 'mouse') wake(); });
 document.addEventListener('touchmove', (e) => { if (!e.target.closest('.over')) e.preventDefault(); }, { passive: false });
 addEventListener('contextmenu', (e) => e.preventDefault());
 const away = () => { letGo(); hush(); pause(true); if (ac && document.hidden) ac.suspend().catch(() => {}); };

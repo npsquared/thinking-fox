@@ -156,13 +156,10 @@ svg { display: block; }
 @keyframes rise { 70% { opacity: 1; } to { transform: translate(-50%, -110px); opacity: 0; } }
 
 /* touch controls */
-#padL, #padR { position: absolute; bottom: calc(18px + var(--sb)); display: grid; place-items: center; width: clamp(112px, 15vw, 150px); height: clamp(112px, 15vw, 150px); }
-#padL { left: calc(18px + var(--sl)); }
-#padL::before { content: ""; position: absolute; inset: 0; background: var(--o-paper) 0 0 / 100% 100% no-repeat; opacity: .6; }
+#padR { position: absolute; bottom: calc(18px + var(--sb)); display: grid; place-items: center; width: clamp(112px, 15vw, 150px); height: clamp(112px, 15vw, 150px); }
 #padR { right: calc(18px + var(--sr)); background: var(--o-sun) 0 0 / 100% 100% no-repeat; width: clamp(96px, 13vw, 130px); height: clamp(102px, 13.8vw, 138px); }
 #padR.on { transform: translateY(6px); }
 #padR svg { width: 56%; height: 56%; margin-top: -8px; }
-#nub { position: relative; width: 48%; height: 51%; background: var(--r-paper) 0 0 / 100% 100% no-repeat; }
 #pals { display: flex; gap: 4px; }
 #pals.pop, #hatspot.pop { animation: pop .45s; }
 #hatspot { margin: calc(var(--u) * -.35) 0 calc(var(--u) * -.1) .3em; }
@@ -240,7 +237,7 @@ h1 { margin: 0; line-height: 0; }
 
 <div id="prize" hidden role="status"><canvas id="prizehat"></canvas><span id="prizename"></span></div>
 
-<div id="pads" hidden><div id="padL"><div id="nub"></div></div><div id="padR"><svg><use href="#i-paw"/></svg></div></div>
+<div id="pads" hidden><div id="padR"><svg><use href="#i-paw"/></svg></div></div>
 
 <section class="over" id="title">
   <h1 aria-label="Thinking Fox"><canvas id="logo" aria-hidden="true"></canvas></h1>
