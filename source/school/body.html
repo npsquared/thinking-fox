@@ -1,0 +1,86 @@
+<canvas id="game" role="img" aria-label="Thinking Fox at Maple Hollow School. Walk with the arrow keys, press space to use what is near, press R to hear the question."></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-heart"></symbol><symbol id="i-apple"></symbol><symbol id="i-berry"></symbol><symbol id="i-paw"></symbol><symbol id="i-basket"></symbol><symbol id="i-star"></symbol><symbol id="i-speak"></symbol><symbol id="i-back"></symbol><symbol id="i-skip"></symbol><symbol id="i-pause"></symbol><symbol id="i-note"></symbol><symbol id="i-mute"></symbol><symbol id="i-coin"></symbol><symbol id="i-lock"></symbol></svg>
+
+<div id="hud" hidden>
+  <div id="stats"><div id="hearts" role="img"></div><div id="purse"><svg><use href="#i-coin"/></svg><span id="coins">0</span><canvas id="kidbadge" aria-hidden="true"></canvas></div></div>
+  <div id="tools">
+    <button class="round" id="mute" aria-label="Sound on or off"><svg><use href="#i-note"/></svg></button>
+    <button class="round" id="pause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+  </div>
+</div>
+
+<div id="card" hidden>
+  <div>
+    <div id="eq"></div>
+    <div id="count" hidden></div>
+    <p id="task" aria-live="polite"></p>
+  </div>
+  <button class="round" id="speak" aria-label="Read it aloud"><svg><use href="#i-speak"/></svg></button>
+</div>
+
+<div id="prize" hidden role="status"><canvas id="prizehat"></canvas><span id="prizename"></span></div>
+
+<section class="over" id="title">
+  <h1 aria-label="Thinking Fox"><canvas id="logo" aria-hidden="true"></canvas></h1>
+  <p class="sub">Maple Hollow School</p>
+  <div id="who" class="row" hidden></div>
+  <div class="row"><button class="big" id="play">Play</button><button class="big sm" id="tell">Story</button></div>
+  <button class="grown" id="grownups" aria-label="For grown-ups"><svg><use href="#i-apple"/></svg><span>Grown-ups</span></button>
+</section>
+
+<section class="over" id="story" hidden>
+  <div id="frame"><canvas id="scene" aria-hidden="true"></canvas></div>
+  <button class="round" id="skip" aria-label="Skip the story"><svg><use href="#i-skip"/></svg></button>
+  <div id="page"><p id="told" aria-live="polite"></p>
+    <div class="row"><button class="round" id="retell" aria-label="Read it aloud"><svg><use href="#i-speak"/></svg></button><div id="dots" aria-hidden="true"></div><button class="big" id="onward">Next</button></div>
+  </div>
+</section>
+
+<section class="over dim" id="lessons" hidden>
+  <div class="sheet"><div class="row head"><button class="round" id="lessonsback" aria-label="Back to the hallway"><svg><use href="#i-back"/></svg></button><h2 id="roomname"></h2><button class="round" data-say="lessons" aria-label="Read it aloud"><svg><use href="#i-speak"/></svg></button></div>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section class="over dim" id="paused" hidden>
+  <div class="sheet"><h2>Paused</h2>
+    <button class="big" id="resume">Keep going</button>
+    <div class="row"><button class="big sm" id="restart">Start over</button><button class="big sm" id="tohall">Hallway</button></div>
+  </div>
+</section>
+
+<section class="over dim" id="done" hidden>
+  <div class="sheet"><h2 id="cheer">You did it!</h2>
+    <div id="stars" role="img"></div>
+    <div class="row"><div class="money"><svg><use href="#i-coin"/></svg><span id="won"></span></div><div class="money" id="gotsticker"><canvas></canvas><span></span></div></div>
+    <div class="money" id="trophy" hidden><canvas></canvas><span></span></div>
+    <div class="row"><button class="big" id="next">Next</button><button class="big sm" id="again">Play again</button></div>
+    <div class="row"><button class="big sm" id="donehall">Hallway</button><button class="round" data-say="done" aria-label="Read it aloud"><svg><use href="#i-speak"/></svg></button></div>
+  </div>
+</section>
+
+<section class="over dim" id="box" hidden>
+  <div class="sheet"><div class="row head"><h2 id="boxname"></h2><button class="round" data-say="box" aria-label="Read it aloud"><svg><use href="#i-speak"/></svg></button></div>
+    <div id="boxbody"></div>
+    <button class="big sm" id="shut">Done</button>
+  </div>
+</section>
+
+<section class="over dim" id="check" hidden>
+  <div class="sheet"><h2>For grown-ups</h2>
+    <p id="checkask">Press and hold the apple.</p>
+    <button class="hold" id="holdme" aria-label="Press and hold"><svg><use href="#i-apple"/></svg><i></i></button>
+    <div id="checknums" class="row" hidden></div>
+    <button class="big sm" id="checkno">Back</button>
+  </div>
+</section>
+
+<section class="over grownup" id="parents" hidden>
+  <div class="paper">
+    <div class="phead"><h2>Parents' corner</h2><button class="big sm" id="pclose">Back to the game</button></div>
+    <div id="pbody"></div>
+  </div>
+</section>
+
+<div id="iris" hidden>Try again!</div>

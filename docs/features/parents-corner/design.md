@@ -1,6 +1,6 @@
 # Parents' corner
 
-**Status:** designed · **Updated:** 2026-12-31 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-31 · [GDD](../../GDD.md) · [Implementation](implementation.md) · [Testing](testing.md)
 
 A calm, grown-up screen behind a check a young child can't pass. Parents add a profile for each
 child on the device, see what each one has learned and finds tricky, limit play time and set the
@@ -12,23 +12,23 @@ sound. Nothing is sent anywhere and nobody signs up. Serves "parents trust it".
 2. **Profiles:** up to 4 children. Each has an animal badge and an optional first name typed by the
    parent, plus a grade (K, 1 or 2) that sets where each room starts. The title screen asks "Who's
    playing?" when there's more than one.
-3. **Progress:** for each room, lessons done, gold stars, time played, and one plain sentence on
-   what's going well and what's tricky (for example "Counts past 10 when the tower is tall").
-   Each skill names its Ontario expectation, from the [math map](../../math-map.md).
-4. **Try this at home:** one off-screen idea per room ("Count the forks as you set the table").
-   Printables come later as their own feature.
+3. **Progress:** for each room, what it teaches, the stars per lesson, answers right first time and
+   answers that needed another go, and the two kinds of puzzle that were trickiest. Each room names
+   its Ontario strand for the child's grade (for example "Grade 1 math, strand B Number: B2
+   operations"); the expectation codes from the [math map](../../math-map.md) wait until checked.
+4. **Try this at home:** four off-screen ideas per room. Printables come later as their own feature.
 5. **Play-time limit:** off, 15, 20 or 30 minutes per day. When time is up, Ms. Marigold rings the
-   bell at the end of the current lesson, everyone "tidies up", and the game rests in the hallway
-   until tomorrow or a grown-up unlocks it.
+   bell when the child tries to start the next lesson or open a door, says it's tidy-up time, and
+   goes back to the title screen until tomorrow or a grown-up changes the limit.
 6. **Sound:** music, voice and effects on or off separately.
 7. **Reset:** clear one child's progress, after a second "Are you sure?".
 8. **Privacy note:** one short paragraph stating that progress stays on this device and nothing
    about play is sent.
 
 ## Save data
-- Same save key, `foxmetic`. The save gains `profiles` (list) and `current` (profile id); each
-  profile holds what the save holds today (coins, owned, done, skill...) plus `grade`, `badge`,
-  `name`, `playedToday`.
+- Same save key, `foxmetic`. The save gains `kids` (list), `kid` (the id playing now), `limit`,
+  `sound` and `next`; each child holds `name`, `badge`, `grade`, `coins`, `owned`, `hat`, `outfit`,
+  `done`, `stickers`, `skill`, `seen`, `stats`, `today` and `open`.
 - First load of the new version: today's save becomes the first profile, so nobody loses coins or
   dress-up items.
 
@@ -45,3 +45,4 @@ sound. Nothing is sent anywhere and nobody signs up. Serves "parents trust it".
 
 ## History
 - 2026-12-31: designed.
+- 2026-12-31: M1 built. Progress shows strands rather than expectation codes until those are checked.
