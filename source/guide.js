@@ -26,8 +26,13 @@ function wishAt(w, tapped) {
       if (t.basket && on(t.x, t.y, 105, 175, 30)) return { x: t.x, y: t.y + 80, ok: (d) => d.k === 'feed' };
       const a = L.apples.filter((o) => !o.got && on(o.x, o.y, 40, 56, 26)).sort((p, q) => Math.hypot(p.x - w.x, p.y - w.y) - Math.hypot(q.x - w.x, q.y - w.y))[0];
       if (a) return { x: a.x, y: a.y, ok: (d) => d.k === 'apple' && d.o === a };
-    } else if (t.pileAt === lastHere) for (const l of t.logs) if (!l.used && !l.off && l !== P.hold) {
-      const p = logAt(t, l); if (on(p.x, p.y, Math.max(l.v * t.q.U / 2, 23) + 10, 31, 31)) return { x: p.x, y: p.y + 6, ok: (d) => d.k === 'grab' && d.o === l };
+    } else if (t.pileAt === lastHere) { // a short log is hard to hit, so each log answers a wide margin round it, and the nearest one wins
+      let best = null, least = 1e9;
+      for (const l of t.logs) if (!l.used && !l.off && l !== P.hold) {
+        const p = logAt(t, l), half = Math.max(l.v * t.q.U / 2, 23), gap = Math.hypot(Math.max(0, Math.abs(w.x - p.x) - half), w.y - p.y);
+        if (on(p.x, p.y, half + 30, 46, 46) && gap < least) { least = gap; best = [l, p]; }
+      }
+      if (best) { const [l, p] = best; return { x: p.x, y: p.y + 6, ok: (d) => d.k === 'grab' && d.o === l }; }
     }
   }
   return P.hold ? null : river();
@@ -115,7 +120,15 @@ function guide(dt) {
   if (P.stuck > 0) return [0, 0];
   if (goal && goal.ok) { const d = pawDoes(); if (d && goal.ok(d)) { goal = route = null; paw(); return [0, 0]; } }
   let to = goal; if (finger) { if (!finger.moved && (finger.on || finger.bubble || performance.now() - finger.t < 120)) return [0, 0]; to = toWorld(finger.x, finger.y); if (finger.on) to.y += GRAB; }
-  if (!route || (route.t -= dt) <= 0 || Math.hypot(route.to.x - to.x, route.to.y - to.y) > 30) route = { to: { ...to }, t: .4, way: findWay(P, to) };
+  if (!route || (route.t -= dt) <= 0 || Math.hypot(route.to.x - to.x, route.to.y - to.y) > 30) {
+    route = { to: { ...to }, t: .4, way: findWay(P, to) };
+    // Boxed in between bushes, rocks and the shore, no way leads anywhere: squeeze out through the leaves, towards the middle of the island.
+    const end = route.way[route.way.length - 1], i = ISLES[isleOf(P.x, P.y)];
+    if (i && Math.hypot(end.x - P.x, end.y - P.y) < 30 && Math.hypot(to.x - P.x, to.y - P.y) > 60) {
+      const mid = { x: i.x + 400, y: i.y + 340 }, back = findWay(P, mid).pop(); // a fox at the water's edge can still walk back inland; a boxed-in one cannot
+      if (Math.hypot(back.x - mid.x, back.y - mid.y) > 40 && Math.hypot(mid.x - P.x, mid.y - P.y) > 60) { route.way = [mid]; route.t = .6; P.squeeze = .6; }
+    }
+  }
   const way = route.way; while (way.length > 1 && Math.hypot(way[0].x - P.x, way[0].y - P.y) < 12) way.shift();
   const dx = way[0].x - P.x, dy = way[0].y - P.y, d = Math.hypot(dx, dy), end = way.length === 1;
   if (goal) { // give up when nothing moves any more
