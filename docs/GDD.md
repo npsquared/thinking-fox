@@ -1,6 +1,6 @@
 # Thinking Fox — Game Design Document
 
-**Version:** 0.2 · **Updated:** 2026-12-31 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.3 · **Updated:** 2026-12-31 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 Thinking Fox is a cosy top-down pixel-art school adventure where children from kindergarten to
@@ -16,7 +16,7 @@ school. Parents get their own corner to see progress and set limits, with no sig
 | Audience | Children 4 to 7 (Ontario kindergarten to grade 2), playing alone; their parents set up and check in |
 | Platforms and input | Browser on phone (480x590 upright), tablet (960x535 landscape) and desktop; finger guiding on touch, arrow keys and space on keyboard |
 | Session | One lesson takes 2 to 3 minutes; a room has 5 to 7 lessons; the whole story is about 3 hours |
-| Engine | Plain JavaScript and canvas, built by `source/build.py` into one `index.html` (jungle) and `school/index.html` (the school, until M2) |
+| Engine | Plain JavaScript and canvas, built by `source/build.py` into one `index.html` (the school); the retired jungle version is kept at `jungle/index.html` |
 | Scope | Small free release on GitHub Pages, grown room by room |
 | References | Classroom manipulatives (linking cubes, ten frames, number rods, a floor number line); the real 100th-day-of-school celebration |
 
@@ -76,7 +76,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
    5-year-old finishes a Block Corner lesson on a tablet with no adult help, and a parent finds that
    lesson in the parents' corner.
 2. **M2, the school opens:** Classroom (adding), story pages for the first four chapters, printables.
-   Replaces Jungle Islands on the live site. · done when: a saved jungle player opens the school with
+   (The school already replaced Jungle Islands on the live site at the end of M1, D-014.) · done when: a saved jungle player opens the school with
    their coins and hats still there.
 3. **M3, the 100th day:** Gym, School Store, Art Room and the finale. · done when: the story plays
    from the first day to Twinkle's letter.
@@ -107,6 +107,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
 | D-011 | 2026-12-31 | Retire the jungle levels when the school opens (M2) | keep them as a field trip | owner's call | Classroom |
 | D-012 | 2026-12-31 | First test: Block Corner, Snack Time, school map and parents' corner together | one of them alone | owner's call | M1 |
 | D-013 | 2026-12-31 | The school is its own page, `school/index.html`, sharing the pixel kit, voice player and music with the jungle game; its voice lines live in `source/school/voices.json` | rebuild the jungle page in place | the jungle game stays live and unchanged while the school is tested | M1, M2 |
+| D-014 | 2026-12-31 | The school replaces the jungle game on the live site now, at the end of M1; Jungle Islands stays reachable at `/jungle/` | wait for M2 and the Classroom | owner's call after the M1 preview | D-011, M2 |
 
 ## Open questions
 - **Assumptions to confirm:** every name in the story doc; the reward numbers in
@@ -117,6 +118,8 @@ walk into a room → meet a helper with a problem → build the answer with cube
   "Done" after counting; we'll watch for it in the first playtest.
 
 ## Change log
+**0.3 (2026-12-31):** the school is the main page; D-014 added.
+
 **0.2 (2026-12-31):** M1 built on a preview page: school map, Block Corner, Snack Time, parents'
 corner, rewards and the first story pages are in progress; D-013 added; feature notes updated where
 the build differs (cubes by tapping, answers on the number line, grown-ups button on the title).

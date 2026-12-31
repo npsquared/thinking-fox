@@ -1,51 +1,34 @@
 # Thinking Fox
 
-A cosy pixel art adventure that teaches adding to children aged 5 and up. Fip the fox explores jungle islands from above and mends the bridges with number logs, so three lost friends can come back to camp.
+A cosy pixel art math adventure for children in kindergarten to grade 2 (Ontario curriculum). Fip the fox and the class of Maple Hollow School fix a little school, room by room: build cube towers to count, share out snacks to take away, and solve the mystery of the marbles vanishing from the Counting Jar.
 
 **Play:** https://thinkingfox.npsquared.online/
 
 GitHub Pages publishes it from `main`. The `CNAME` file sets the address, and the `thinkingfox` DNS record lives in Cloudflare.
 
-The whole game is one file, `index.html`, with the pictures, music and voice inside. You can also download it and open it in a browser.
+The whole game is one file, `index.html`, with the pictures, music and voice inside. You can also download it and open it in a browser. The first version, Jungle Islands (adding with number logs), is kept at `/jungle/`.
 
 ## How it plays
 
-- Every log is as long as its number. Pick the logs that add up to the width of the river, and they become the bridge.
-- A wrong answer costs a heart and then shows a picture hint. With no hearts left, Fip goes back to the last checkpoint with full hearts.
-- Questions get harder or easier to suit the child.
-- Each level gives up to three stars.
-- One hat hides in a wiggly bush on every level. Fip puts it on, and it joins the collection on the Hats page. More hats can be bought with berries.
-- Before each new level, a short picture story shows how Ellie's friends try to stop her sneezes. The ending gives the first clue about where the tickle comes from.
-- Bucky the beaver gives Fip a tool belt for finishing stop 5.
-- A storyteller reads the story aloud. The speaker button reads out any question.
+- Fip walks the hallway; each door is a room, and the next one to play glows. Block Corner (counting to 20) and Snack Time (taking away within 20) are open, more rooms are coming.
+- Each room has 7 lessons of 5 puzzles. A wrong answer costs a heart and then counts along with the child.
+- Questions follow the child: the grade sets where a room starts, then right first answers make the numbers bigger and mistakes make them smaller.
+- Rewards are school things: up to 3 gold stars per lesson, a sticker hidden in a wiggly bag, coins for hats in Fip's cubby, a trophy per room, Star of the Week and the Counting Jar.
+- A storyteller reads every line aloud. The speaker button reads out any question.
 
-## Levels
+## For grown-ups
 
-The levels are stops on a jungle trail, and each one gets a check mark when it is finished.
-
-| Stop | Level | Kind of thinking |
-| --- | --- | --- |
-| 1 | Learn the logs | Add two numbers |
-| 2 | Fill the gap | Find the missing number |
-| 3 | Share the logs | Use one pile for two rivers |
-| 4 | Three together | Add three numbers |
-| 5 | Ask the beaver | Break a number in two |
-| 6 | Find the way | Plan a path |
-| 7 | The big trip | Use it all |
-
-For grown-ups: hold a locked stop for three seconds to open every level.
+Tap **Grown-ups** on the title screen, hold the apple, then tap the number written in words. The parents' corner holds up to 4 children on one device, shows progress per room with ideas to try at home, sets a daily play-time limit and turns the music, voice and sound effects on or off. Nothing is sent anywhere; progress stays in this browser.
 
 ## Controls
 
 | Keyboard | Touch | Action |
 | --- | --- | --- |
 | Arrows or WASD | Slide a finger, or tap a place | Walk |
-| Space, Enter or E | Tap a log, an apple, a river or Fip, or use the paw button | Pick up, put down, give |
+| Space, Enter or E | Tap a bin, tower, bell, snack or tile | Use what Fip is next to |
 | R | Speaker button | Read the question aloud |
 | P or Esc | Pause button | Pause |
 | M | Sound button | Sound on or off |
-
-Progress is saved in the browser on that device.
 
 ## Visitor counts
 
@@ -53,9 +36,9 @@ The public page counts visits with [GoatCounter](https://www.goatcounter.com) an
 
 ## Changing the game
 
-Edit the files in `source/`, then run `python3 source/build.py` to rebuild `index.html`. Do not edit `index.html` by hand.
+Edit the files in `source/school/` (and the shared `source/*.js` kit, voice and music), then run `python3 source/build.py`. It rebuilds `index.html` and `jungle/index.html`. Do not edit them by hand.
 
-The spoken lines are recordings kept in `source/voices.json`. A new or changed line needs a new recording, or the game uses the device's own voice for it. The scripts in `source/voice/` list, record and pack the lines.
+The spoken lines are recordings. The school's are listed in `source/school/lines.py` and kept in `source/school/voices.json`; the jungle's in `source/voice/lines.py` and `source/voices.json`. A new or changed line needs a new recording, or the game uses the device's own voice for it.
 
 ## Credits
 
