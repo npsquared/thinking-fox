@@ -49,7 +49,7 @@ function stack(t) {
 }
 const logAt = (t, l) => ({ x: pileOf(t).x + l.px, y: pileOf(t).y + l.py });
 function begin(t, here) {
-  t.q = makeQ(t);
+  t.q = makeQ(t); t.cuts = null;
   if (t.type === 'fetch') return;
   t.pileAt = here; t.logs = t.q.logs.map((v) => ({ v, used: false, off: false }));
   t.ch.forEach((c, i) => { c.need = t.q.need[i]; c.pre = t.q.pre[i]; c.laid = []; c.full = false; });
@@ -90,13 +90,14 @@ function drawEq(t) {
   else if (fetch || single(t)) {
     const gap = q.gap || t.type === 'gap';
     h = q.parts.map((v, i) => gap && i ? (t.solved ? num(v, i) : ask) : num(v, i)).join(op('+')) + op('=') + (gap ? op(q.sum) : t.solved ? `<span class="q">${q.sum}</span>` : ask);
-  } else if (t.solved && t.ch.length > 1) h = t.ch.filter((d) => d.full && d.laid.length > 1).map((d) => `<span class="line">${d.laid.map((l, i) => num(l.v, i)).join(op('+'))}${op('=')}${op(d.need)}</span>`).join('');
+  } else if (t.solved && t.cuts && t.ch.every((d) => d.laid.length < 2)) h = t.cuts.map(([a, b, v]) => `<span class="line">${num(a, 0)}${op('+')}${num(b, 1)}${op('=')}${op(v)}</span>`).join(''); // one log cut in two: 11 + 3 = 14, not 11 = 11
+  else if (t.solved && t.ch.length > 1) h = t.ch.filter((d) => d.full && d.laid.length > 1).map((d) => `<span class="line">${d.laid.map((l, i) => num(l.v, i)).join(op('+'))}${op('=')}${op(d.need)}</span>`).join('');
   else {
     const s = laidSum(c); h = c.laid.map((l, i) => num(l.v, i)).join(op('+'));
     if (s < c.need) h += (h ? op('+') : t.type === 'share' || t.type === 'make' ? ask + op('+') : '') + ask;
     h += op('=') + op(c.need);
   }
-  $('eq').innerHTML = h; $('eq').classList.toggle('two', !!(t.solved && t.ch.length > 1));
+  $('eq').innerHTML = h; $('eq').classList.toggle('two', !!(t.solved && (t.ch.length > 1 || t.cuts && t.cuts.length > 1)));
   $('chart').hidden = t.ch.length < 2 || !!hint; if (!$('chart').hidden) drawChart(t);
 }
 // A tiny map of the rivers this pile of logs has to cross
@@ -159,6 +160,7 @@ function readAloud() {
   const t = shown; if (!t) return;
   const q = t.q, c = t.fc, chain = (a, n) => a.map((v, i) => i ? `plus ${v}` : `${v}`).join('|') + `|makes ${n}!`;
   const ask = (a) => a.length === 2 ? `What is ${a[0]} plus ${a[1]}?` : `What is ${a[0]}|plus ${a[1]}|plus ${a[2]}?`;
+  if (t.solved && t.cuts && t.ch.every((d) => d.laid.length < 2)) return say(t.cuts.map(([a, b, v]) => chain([a, b], v)).join('|'));
   if (t.solved) return say(t.goal ? 'You found the way!' : t.ch.length && !single(t) ? t.ch.filter((d) => d.full).map((d) => chain(d.laid.map((l) => l.v), d.need)).join('|') : chain(q.parts, q.sum));
   if (P.cut) return say(`Cut it into ${P.cut.at}|and ${P.cut.l.v - P.cut.at}?|Go left or right to move the cut.`);
   if (t.type === 'fetch') return say(q.gap ? `Ellie has ${q.parts[0]} apple${q.parts[0] > 1 ? 's' : ''}.|She wants ${q.sum}.|How many more does she need?` : `${ask(q.parts)}|Bring Ellie that many apples.`);
@@ -228,7 +230,7 @@ function paw() {
   if (d.k === 'small') { sfx.bonk(); poke(card, 'no'); setTask('Too small to cut!'); }
   if (d.k === 'table') { P.cut = { t, l: P.hold, at: Math.floor(P.hold.v / 2), rest: 0, armed: false }; P.hold = null; P.moving = false; Object.assign(P, { x: t.beaver.x, y: t.beaver.y + 158, vx: 0, vy: 0, dir: 'back' }); sfx.bonk(); calmCard(t); } // step back so the table can be seen
   if (d.k === 'chop') {
-    const { l, at: n } = P.cut, i = t.logs.indexOf(l); P.cut = null;
+    const { l, at: n } = P.cut, i = t.logs.indexOf(l); P.cut = null; (t.cuts ||= []).push([n, l.v - n, l.v]); // remembered, so the 'Yes!' can show how the log was broken
     t.logs.splice(i, 1, { v: n, used: false, off: false }, { v: l.v - n, used: false, off: false }); stack(t);
     sfx.chomp(); t.beaver.yay = 1.2; puff(t.beaver.x, t.beaver.y + 20, 22, ['#e8bd80', '#c98a4b', '#fff1dc'], 240); dust(t); P.stuck = .25; calmCard(t);
   }

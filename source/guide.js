@@ -26,8 +26,13 @@ function wishAt(w, tapped) {
       if (t.basket && on(t.x, t.y, 105, 175, 30)) return { x: t.x, y: t.y + 80, ok: (d) => d.k === 'feed' };
       const a = L.apples.filter((o) => !o.got && on(o.x, o.y, 40, 56, 26)).sort((p, q) => Math.hypot(p.x - w.x, p.y - w.y) - Math.hypot(q.x - w.x, q.y - w.y))[0];
       if (a) return { x: a.x, y: a.y, ok: (d) => d.k === 'apple' && d.o === a };
-    } else if (t.pileAt === lastHere) for (const l of t.logs) if (!l.used && !l.off && l !== P.hold) {
-      const p = logAt(t, l); if (on(p.x, p.y, Math.max(l.v * t.q.U / 2, 23) + 10, 31, 31)) return { x: p.x, y: p.y + 6, ok: (d) => d.k === 'grab' && d.o === l };
+    } else if (t.pileAt === lastHere) { // a short log is hard to hit, so each log answers a wide margin round it, and the nearest one wins
+      let best = null, least = 1e9;
+      for (const l of t.logs) if (!l.used && !l.off && l !== P.hold) {
+        const p = logAt(t, l), half = Math.max(l.v * t.q.U / 2, 23), gap = Math.hypot(Math.max(0, Math.abs(w.x - p.x) - half), w.y - p.y);
+        if (on(p.x, p.y, half + 30, 46, 46) && gap < least) { least = gap; best = [l, p]; }
+      }
+      if (best) { const [l, p] = best; return { x: p.x, y: p.y + 6, ok: (d) => d.k === 'grab' && d.o === l }; }
     }
   }
   return P.hold ? null : river();
