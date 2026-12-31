@@ -2,7 +2,9 @@
 
 A cosy pixel art adventure that teaches adding to children aged 5 and up. Fip the fox explores jungle islands from above and mends the bridges with number logs, so three lost friends can come back to camp.
 
-**Play:** https://npsquared.github.io/thinking-fox/
+**Play:** https://thinkingfox.npsquared.online/
+
+GitHub Pages publishes it from `main`. The `CNAME` file sets the address, and the `thinkingfox` DNS record lives in Cloudflare.
 
 The whole game is one file, `index.html`, with the pictures, music and voice inside. You can also download it and open it in a browser.
 
