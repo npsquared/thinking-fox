@@ -1,0 +1,120 @@
+# Thinking Fox — Game Design Document
+
+**Version:** 0.1 · **Updated:** 2026-12-31 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+
+## Summary
+Thinking Fox is a cosy top-down pixel-art school adventure where children from kindergarten to
+grade 2 learn math by doing it with their hands. Fip the fox walks the halls of Maple Hollow
+School, and every room is a puzzle that only the right math can fix: rebuild the toppled block
+towers, fill the holes in the floor number line, put the right snacks back in the cups. The story
+is a gentle mystery (who is taking the marbles from the Counting Jar?) that ends on the 100th day of
+school. Parents get their own corner to see progress and set limits, with no sign-up.
+
+| | |
+|---|---|
+| Genre and camera | Top-down exploration with math puzzles; one room per screen-sized map |
+| Audience | Children 4 to 7 (Ontario kindergarten to grade 2), playing alone; their parents set up and check in |
+| Platforms and input | Browser on phone (480x590 upright), tablet (960x535 landscape) and desktop; finger guiding on touch, arrow keys and space on keyboard |
+| Session | One lesson takes 2 to 3 minutes; a room has 5 to 7 lessons; the whole story is about 3 hours |
+| Engine | Plain JavaScript and canvas, built by `source/build.py` into one `index.html` |
+| Scope | Small free release on GitHub Pages, grown room by room |
+| References | Classroom manipulatives (linking cubes, ten frames, number rods, a floor number line); the real 100th-day-of-school celebration |
+
+The story, cast and tone live in the story doc,
+[The 100th Day Mystery](https://claude.ai/artifact/DvgmnQ6FpJtjgNqckEjE7h). What each room teaches,
+mapped to Ontario's curriculum, lives in [math-map.md](math-map.md).
+
+## Pillars
+1. **The math is the play.** Each answer is built with objects kids use in class (cubes, rods,
+   snacks, balls, coins). No quiz screen bolted onto a different game.
+2. **A school kids recognise.** Rooms, helpers, rewards and jokes come from a real school day:
+   gold stars, stickers, Snack Time, indoor shoes. Original characters only.
+3. **Kind to small players.** Few words, big pictures, a cheerful storyteller voice that speaks
+   every line, and a speaker button on every question. A wrong answer costs a heart, then shows a
+   picture hint. No ticking timers.
+4. **Finger first.** A finger guides Fip (a 5-year-old couldn't use a joystick). The question card
+   stays compact and out of the middle of the room.
+5. **Parents trust it.** No sign-up, no ads, no chat, no cookies. Progress stays on the device under
+   the save key `foxmetic`, and only a grown-up can open the parents' corner.
+6. **Top-down, never a platformer.** No jumping, block bumping or stomping. (The side-view first
+   version was rejected as a copy of a famous platformer.)
+
+## Core loop
+```
+walk into a room → meet a helper with a problem → build the answer with cubes, rods or snacks
+→ gold stars, a sticker, coins → the room's clue → the next door opens
+```
+- **Seconds:** guide Fip, pick up and place objects ([number rods](features/number-rods/design.md),
+  [Block Corner](features/block-corner/design.md), [Snack Time](features/snack-time/design.md)).
+- **Minutes:** a lesson of 5 or 6 puzzles, ending in up to 3 gold stars ([rewards](features/rewards/design.md)).
+- **Session and between sessions:** the [school map](features/school-map/design.md) shows what's done
+  and what's next; the [parents' corner](features/parents-corner/design.md) shows progress and limits
+  play time. Difficulty adapts inside each room.
+
+## Feature index
+
+| Feature | Status | Scope | Summary | Docs |
+|---|---|---|---|---|
+| Number rods | changed — code pending | MVP | Join rods as long as their number to fill gaps; today's number logs in a school look | [design](features/number-rods/design.md) |
+| School map | designed | MVP | One hallway with a door for each room; locked doors, stars and trophies on show | [design](features/school-map/design.md) |
+| Block Corner | designed | MVP | Counting to 20 with linking cubes and ten frames | [design](features/block-corner/design.md) |
+| Snack Time | designed | MVP | Taking away within 20 with snacks | [design](features/snack-time/design.md) |
+| Parents' corner | designed | MVP | Grown-up check, child profiles, progress per skill, play-time limit, sound | [design](features/parents-corner/design.md) |
+| Rewards | designed | MVP | Gold stars, stickers, coins, trophies, dress-up; nothing to buy with real money | [design](features/rewards/design.md) |
+| Story pages | idea | MVP | Prologue, a chapter per room and the 100th day finale, all voiced | — |
+| Classroom | idea | MVP | The seven adding lessons from Jungle Islands, rebuilt on the floor number line | — |
+| Printables | idea | MVP | Worksheets and certificates per room for parents to print | — |
+| Gym | idea | later | Tens and ones and skip counting with bins of ten balls | — |
+| School Store | idea | later | Pay with Canadian coins for party supplies and collectibles | — |
+| Art Room | idea | later | Grade 2 bonus: equal groups and fair sharing | — |
+| Library | idea | later | Reading, with its own mystery | — |
+
+## Milestones
+1. **M1, test slice "the first week":** school map (Block Corner and Snack Time open, other doors
+   "coming soon"), Block Corner, Snack Time, parents' corner, rewards for those rooms, prologue and
+   their chapters. Played from a preview link; the live jungle game stays as it is. · done when: a
+   5-year-old finishes a Block Corner lesson on a tablet with no adult help, and a parent finds that
+   lesson in the parents' corner.
+2. **M2, the school opens:** Classroom (adding), story pages for the first four chapters, printables.
+   Replaces Jungle Islands on the live site. · done when: a saved jungle player opens the school with
+   their coins and hats still there.
+3. **M3, the 100th day:** Gym, School Store, Art Room and the finale. · done when: the story plays
+   from the first day to Twinkle's letter.
+
+## Direction
+- **Art:** cosy 16-bit pixel art drawn in code, warm classroom colours, chunky readable objects. Every
+  number object shows its count at a glance (cubes in fives, rods with segments).
+- **Audio:** the calm, playful score (felt piano, glockenspiel, soft clarinet), a cheerful woman's
+  storyteller voice, gentle sound effects; a wrong answer sounds soft, never a buzzer.
+- **Feel:** a right answer gets a cheer, a sparkle and the helper's thanks; a wrong one a kind
+  "Let's look again" and a picture hint.
+- **Accessibility:** every line is spoken, reduced motion is respected, nothing depends on colour alone.
+
+## Decisions
+
+| ID | Date | Decision | Alternatives considered | Why | Affects |
+|---|---|---|---|---|---|
+| D-001 | 2026-12-22 | Top-down view, no jumping | side-view platformer | the first version was rejected as a copy of a famous platformer | all |
+| D-002 | 2026-12-23 | Cosy 16-bit pixel art | bright cartoon; simple 8-bit; handheld green | owner picked it from three samples | all art |
+| D-003 | 2026-12-24 | A finger guides Fip on touch | on-screen joystick | a 5-year-old on an iPad couldn't use the joystick | all rooms |
+| D-004 | 2026-12-23 | No sign-up; save only in the browser under `foxmetic` | accounts; renaming the key | kids' privacy; renaming would wipe progress | [parents' corner](features/parents-corner/design.md) |
+| D-005 | 2026-12-31 | Math first, reading later | both at once | owner's call: one subject done well first | feature index |
+| D-006 | 2026-12-31 | A school setting replaces the jungle; rewards and collectibles are school things | keep Jungle Islands | owner wants it relatable to a student's day | all |
+| D-007 | 2026-12-31 | Follow Ontario kindergarten, grade 1 and grade 2 | US Common Core | owner's call | [math map](math-map.md) |
+| D-008 | 2026-12-31 | One school building: a hallway with a room per skill | one classroom with areas; a long trail | owner's call | [school map](features/school-map/design.md) |
+| D-009 | 2026-12-31 | Parents' corner plus printables | parents' corner only; nothing | owner's call | [parents' corner](features/parents-corner/design.md) |
+| D-010 | 2026-12-31 | New story: the 100th Day Mystery, an animal class with a kind teacher | keep the Dandy story | owner asked for a new big story with magic, mystery and friendship | story pages |
+| D-011 | 2026-12-31 | Retire the jungle levels when the school opens (M2) | keep them as a field trip | owner's call | Classroom |
+| D-012 | 2026-12-31 | First test: Block Corner, Snack Time, school map and parents' corner together | one of them alone | owner's call | M1 |
+
+## Open questions
+- **Assumptions to confirm:** every name in the story doc; the reward numbers in
+  [rewards](features/rewards/design.md); the grown-up check in [parents' corner](features/parents-corner/design.md);
+  ages 4 to 7 for "kindergarten to grade 2" (Ontario kindergarten starts at 4).
+- **Risks:** one file may get too big once the new story's voice lines are in (the voice is already
+  about 4 MB); we'll measure load time on a phone in M1. Kindergarten children may not grasp
+  "Done" after counting; we'll watch for it in the first playtest.
+
+## Change log
+**0.1 (2026-12-31):** first GDD, for the school version. D-001 to D-004 recorded from earlier choices,
+D-005 to D-012 from the owner's answers today; M1 to M3 planned.

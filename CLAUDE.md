@@ -6,6 +6,10 @@ This game is part of the studio in npsquared/game-studio. Its house rules and th
 brief (pillars, story, roadmap) are in that repository: `CLAUDE.md` and `games/thinking-fox.md`.
 Its phone and tablet playtest is `playtests/thinking-fox/run.sh`.
 
+The game's design docs are in `docs/`: `GDD.md` (pillars, features, milestones, decisions),
+`math-map.md` (rooms mapped to Ontario's curriculum) and `features/<slug>/design.md`. Keep them
+true to the code with the `game-docs` skill whenever a feature is designed, built or changed.
+
 ## Rules for this repository
 
 - Edit `source/`, then run `python3 source/build.py` to rebuild `index.html`. Never edit
