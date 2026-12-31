@@ -276,7 +276,7 @@ function moveCut(wx, wy, dt) {
 const onBridge = (x, y) => L.ch.some((c) => { if (!c.full) return false; const a = (x - c.dock.x) * c.dx + (y - c.dock.y) * c.dy, b = c.dx ? y - c.dock.y : x - c.dock.x; return a > -24 && a < RIVER + 24 && Math.abs(b) < 20; });
 const dry = (x, y) => isleOf(x, y) || onBridge(x, y);
 function rounds() {
-  const out = M.plants.filter((p) => p.solid && Math.abs(p.x - P.x) < 120 && Math.abs(p.y - P.y) < 120).map((p) => [p.x, p.y - 6, p.solid]);
+  const out = P.squeeze > 0 ? [] : M.plants.filter((p) => p.solid && Math.abs(p.x - P.x) < 120 && Math.abs(p.y - P.y) < 120).map((p) => [p.x, p.y - 6, p.solid]); // see guide()
   for (const c of L.capys) out.push([c.x, c.y - 8, 34]);
   const f = L.feed; if (f && !f.solved) out.push([f.x - 20, f.y - 20, 62], [f.x + 40, f.y - 20, 58]);
   for (const t of L.tasks) if (t.beaver) out.push([t.beaver.x, t.beaver.y, 40]);
@@ -303,7 +303,7 @@ function tick(dt) {
   if (mode !== 'play') return;
   L.time += dt; seekHat(dt);
   if (cardOff > 0 && (cardOff -= dt) <= 0) hideCard();
-  P.hurt = Math.max(0, P.hurt - dt); P.stuck = Math.max(0, P.stuck - dt);
+  P.hurt = Math.max(0, P.hurt - dt); P.stuck = Math.max(0, P.stuck - dt); P.squeeze = Math.max(0, (P.squeeze || 0) - dt);
 
   // steering in every direction
   let wx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), wy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);

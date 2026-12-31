@@ -1404,7 +1404,7 @@ function moveCut(wx, wy, dt) {
 const onBridge = (x, y) => L.ch.some((c) => { if (!c.full) return false; const a = (x - c.dock.x) * c.dx + (y - c.dock.y) * c.dy, b = c.dx ? y - c.dock.y : x - c.dock.x; return a > -24 && a < RIVER + 24 && Math.abs(b) < 20; });
 const dry = (x, y) => isleOf(x, y) || onBridge(x, y);
 function rounds() {
-  const out = M.plants.filter((p) => p.solid && Math.abs(p.x - P.x) < 120 && Math.abs(p.y - P.y) < 120).map((p) => [p.x, p.y - 6, p.solid]);
+  const out = P.squeeze > 0 ? [] : M.plants.filter((p) => p.solid && Math.abs(p.x - P.x) < 120 && Math.abs(p.y - P.y) < 120).map((p) => [p.x, p.y - 6, p.solid]); // see guide()
   for (const c of L.capys) out.push([c.x, c.y - 8, 34]);
   const f = L.feed; if (f && !f.solved) out.push([f.x - 20, f.y - 20, 62], [f.x + 40, f.y - 20, 58]);
   for (const t of L.tasks) if (t.beaver) out.push([t.beaver.x, t.beaver.y, 40]);
@@ -1431,7 +1431,7 @@ function tick(dt) {
   if (mode !== 'play') return;
   L.time += dt; seekHat(dt);
   if (cardOff > 0 && (cardOff -= dt) <= 0) hideCard();
-  P.hurt = Math.max(0, P.hurt - dt); P.stuck = Math.max(0, P.stuck - dt);
+  P.hurt = Math.max(0, P.hurt - dt); P.stuck = Math.max(0, P.stuck - dt); P.squeeze = Math.max(0, (P.squeeze || 0) - dt);
 
   // steering in every direction
   let wx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), wy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
@@ -1660,7 +1660,15 @@ function guide(dt) {
   if (P.stuck > 0) return [0, 0];
   if (goal && goal.ok) { const d = pawDoes(); if (d && goal.ok(d)) { goal = route = null; paw(); return [0, 0]; } }
   let to = goal; if (finger) { if (!finger.moved && (finger.on || finger.bubble || performance.now() - finger.t < 120)) return [0, 0]; to = toWorld(finger.x, finger.y); if (finger.on) to.y += GRAB; }
-  if (!route || (route.t -= dt) <= 0 || Math.hypot(route.to.x - to.x, route.to.y - to.y) > 30) route = { to: { ...to }, t: .4, way: findWay(P, to) };
+  if (!route || (route.t -= dt) <= 0 || Math.hypot(route.to.x - to.x, route.to.y - to.y) > 30) {
+    route = { to: { ...to }, t: .4, way: findWay(P, to) };
+    // Boxed in between bushes, rocks and the shore, no way leads anywhere: squeeze out through the leaves, towards the middle of the island.
+    const end = route.way[route.way.length - 1], i = ISLES[isleOf(P.x, P.y)];
+    if (i && Math.hypot(end.x - P.x, end.y - P.y) < 30 && Math.hypot(to.x - P.x, to.y - P.y) > 60) {
+      const mid = { x: i.x + 400, y: i.y + 340 }, back = findWay(P, mid).pop(); // a fox at the water's edge can still walk back inland; a boxed-in one cannot
+      if (Math.hypot(back.x - mid.x, back.y - mid.y) > 40 && Math.hypot(mid.x - P.x, mid.y - P.y) > 60) { route.way = [mid]; route.t = .6; P.squeeze = .6; }
+    }
+  }
   const way = route.way; while (way.length > 1 && Math.hypot(way[0].x - P.x, way[0].y - P.y) < 12) way.shift();
   const dx = way[0].x - P.x, dy = way[0].y - P.y, d = Math.hypot(dx, dy), end = way.length === 1;
   if (goal) { // give up when nothing moves any more
