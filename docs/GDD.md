@@ -1,6 +1,6 @@
 # Thinking Fox — Game Design Document
 
-**Version:** 0.1 · **Updated:** 2026-12-31 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.2 · **Updated:** 2026-12-31 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 Thinking Fox is a cosy top-down pixel-art school adventure where children from kindergarten to
@@ -16,7 +16,7 @@ school. Parents get their own corner to see progress and set limits, with no sig
 | Audience | Children 4 to 7 (Ontario kindergarten to grade 2), playing alone; their parents set up and check in |
 | Platforms and input | Browser on phone (480x590 upright), tablet (960x535 landscape) and desktop; finger guiding on touch, arrow keys and space on keyboard |
 | Session | One lesson takes 2 to 3 minutes; a room has 5 to 7 lessons; the whole story is about 3 hours |
-| Engine | Plain JavaScript and canvas, built by `source/build.py` into one `index.html` |
+| Engine | Plain JavaScript and canvas, built by `source/build.py` into one `index.html` (jungle) and `school/index.html` (the school, until M2) |
 | Scope | Small free release on GitHub Pages, grown room by room |
 | References | Classroom manipulatives (linking cubes, ten frames, number rods, a floor number line); the real 100th-day-of-school celebration |
 
@@ -56,12 +56,12 @@ walk into a room → meet a helper with a problem → build the answer with cube
 | Feature | Status | Scope | Summary | Docs |
 |---|---|---|---|---|
 | Number rods | changed — code pending | MVP | Join rods as long as their number to fill gaps; today's number logs in a school look | [design](features/number-rods/design.md) |
-| School map | designed | MVP | One hallway with a door for each room; locked doors, stars and trophies on show | [design](features/school-map/design.md) |
-| Block Corner | designed | MVP | Counting to 20 with linking cubes and ten frames | [design](features/block-corner/design.md) |
-| Snack Time | designed | MVP | Taking away within 20 with snacks | [design](features/snack-time/design.md) |
-| Parents' corner | designed | MVP | Grown-up check, child profiles, progress per skill, play-time limit, sound | [design](features/parents-corner/design.md) |
-| Rewards | designed | MVP | Gold stars, stickers, coins, trophies, dress-up; nothing to buy with real money | [design](features/rewards/design.md) |
-| Story pages | idea | MVP | Prologue, a chapter per room and the 100th day finale, all voiced | — |
+| School map | in progress | MVP | One hallway with a door for each room; locked doors, stars and trophies on show | [design](features/school-map/design.md) |
+| Block Corner | in progress | MVP | Counting to 20 with linking cubes and ten frames | [design](features/block-corner/design.md) |
+| Snack Time | in progress | MVP | Taking away within 20 with snacks | [design](features/snack-time/design.md) |
+| Parents' corner | in progress | MVP | Grown-up check, child profiles, progress per skill, play-time limit, sound | [design](features/parents-corner/design.md) |
+| Rewards | in progress | MVP | Gold stars, stickers, coins, trophies, dress-up; nothing to buy with real money | [design](features/rewards/design.md) |
+| Story pages | idea | MVP | Prologue, a chapter per room and the 100th day finale, all voiced; the prologue and the Block Corner and Snack Time chapters are in the M1 preview | — |
 | Classroom | idea | MVP | The seven adding lessons from Jungle Islands, rebuilt on the floor number line | — |
 | Printables | idea | MVP | Worksheets and certificates per room for parents to print | — |
 | Gym | idea | later | Tens and ones and skip counting with bins of ten balls | — |
@@ -106,6 +106,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
 | D-010 | 2026-12-31 | New story: the 100th Day Mystery, an animal class with a kind teacher | keep the Dandy story | owner asked for a new big story with magic, mystery and friendship | story pages |
 | D-011 | 2026-12-31 | Retire the jungle levels when the school opens (M2) | keep them as a field trip | owner's call | Classroom |
 | D-012 | 2026-12-31 | First test: Block Corner, Snack Time, school map and parents' corner together | one of them alone | owner's call | M1 |
+| D-013 | 2026-12-31 | The school is its own page, `school/index.html`, sharing the pixel kit, voice player and music with the jungle game; its voice lines live in `source/school/voices.json` | rebuild the jungle page in place | the jungle game stays live and unchanged while the school is tested | M1, M2 |
 
 ## Open questions
 - **Assumptions to confirm:** every name in the story doc; the reward numbers in
@@ -116,5 +117,9 @@ walk into a room → meet a helper with a problem → build the answer with cube
   "Done" after counting; we'll watch for it in the first playtest.
 
 ## Change log
+**0.2 (2026-12-31):** M1 built on a preview page: school map, Block Corner, Snack Time, parents'
+corner, rewards and the first story pages are in progress; D-013 added; feature notes updated where
+the build differs (cubes by tapping, answers on the number line, grown-ups button on the title).
+
 **0.1 (2026-12-31):** first GDD, for the school version. D-001 to D-004 recorded from earlier choices,
 D-005 to D-012 from the owner's answers today; M1 to M3 planned.

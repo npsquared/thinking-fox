@@ -1,6 +1,6 @@
 # Block Corner
 
-**Status:** designed · **Updated:** 2026-12-31 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-31 · [GDD](../../GDD.md) · [Implementation](implementation.md) · [Testing](testing.md)
 
 The first room, for kindergarten. Someone has toppled the block towers on the rug, and Fip rebuilds
 each one with linking cubes until it matches its number card. Children count objects one by one,
@@ -10,23 +10,24 @@ cubes. Serves "the math is the play" and "kind to small players".
 ## Rules
 1. Each puzzle has a tower base with a number card (a numeral, a dot pattern or a ten frame) and a
    cube bin somewhere on the rug.
-2. Fip walks to the bin and carries one cube at a time; walking onto the base drops it. The voice
-   counts each cube placed ("one, two, three").
+2. Tapping the bin adds one cube to the tower (it hops over from the bin); tapping the tower takes
+   the top one back. Fip walks to the station first if she is far away. The voice counts each cube
+   ("one, two, three").
 3. A tower never checks itself. The child taps the bell beside it when they think it's right, so
    knowing when to stop counting is part of the task.
 4. Right: the tower clicks together, sparkles, and the voice says the number. Wrong: one heart is
    lost, the voice counts the tower aloud with the child, and the extra or missing cubes glow.
-5. Fip can take a cube back off a tower by walking onto it with empty paws, at no cost.
-6. Each lesson ends with the room's clue (glittery star footprints) on the last tower.
+5. Taking a cube back is free. Cubes come in a new colour every 5, so a tower reads in fives.
+6. The room's clue (glittery star footprints) comes on the story page after the last lesson.
 
 ## Lessons
 | # | Name | Task | Numbers |
 |---|---|---|---|
 | 1 | Count the cubes | Build the tower the card shows | 1 to 5 |
 | 2 | Quick look | A dot card shows briefly; build that many (tap the card to see it again) | 1 to 5 |
-| 3 | More or fewer | Two towers: walk to the taller, then make them the same | 1 to 10 |
-| 4 | Fill the frame | Fill a ten frame; "How many more make 10?" | 1 to 10 |
-| 5 | Ten and more | A full ten frame plus loose cubes: build 11 to 20 | 11 to 20 |
+| 3 | More or fewer | Two towers: tap the one with more, then add cubes to the other until they match | 1 to 10 |
+| 4 | Fill the frame | A part-filled ten frame; tap the number card that says how many more make 10 | 1 to 10 |
+| 5 | Ten and more | A tower of 10 is already there; build the rest beside it for 11 to 20 | 11 to 20 |
 | 6 | Count on | Start from a tower already built and add cubes to reach the card | to 20 |
 | 7 | Rebuild the corner | A mix of all of the above, ending with the clue | to 20 |
 
@@ -35,8 +36,9 @@ cubes. Serves "the math is the play" and "kind to small players".
 |---|---|---|---|
 | Puzzles per lesson | 5 [ASSUMPTION] | puzzles | does a 4-year-old stay for all five? |
 | Hearts | 5 | hearts | same as today's levels |
-| Quick-look card shown | 2 [ASSUMPTION] | seconds | too short for a 4-year-old? |
-| Cubes carried at once | 1 | cube | slow for teen numbers? then allow a stack of 5 from lesson 5 |
+| Quick-look card shown | 2.2 the first time, 1.6 after a tap [ASSUMPTION] | seconds | too short for a 4-year-old? |
+| Cubes per tap | 1 | cube | slow for teen numbers? then allow 5 per tap from lesson 5 |
+| Number ranges | per lesson and skill step, in `LESSONS` in `source/school/lessons.js` | | the grade sets the first step |
 
 ## Edge cases
 - The child taps the bell with an empty base: gentle "Let's put some cubes on first", no heart lost.
@@ -49,3 +51,5 @@ cubes. Serves "the math is the play" and "kind to small players".
 
 ## History
 - 2026-12-31: designed.
+- 2026-12-31: M1 built. Carrying cubes became tapping the bin (simpler for small fingers); lesson 4
+  is answered with number cards.

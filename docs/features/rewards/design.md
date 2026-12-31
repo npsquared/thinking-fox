@@ -1,6 +1,6 @@
 # Rewards
 
-**Status:** designed · **Updated:** 2026-12-31 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-31 · [GDD](../../GDD.md) · [Implementation](implementation.md) · [Testing](testing.md)
 
 Everything a child earns is something from school: gold stars on the lesson, stickers hidden in
 the rooms, coins in a piggy bank, trophies on the hallway shelf, and backpacks and picture-day
@@ -10,12 +10,13 @@ boxes. Serves "a school kids recognise" and "parents trust it".
 ## Rules
 1. **Gold stars:** 1 to 3 per lesson, stamped on its card. 3 if every puzzle (or all but one, in a
    lesson of 5 or more) was right first time, 2 if at least half, otherwise 1. This is today's rule.
-2. **Stickers:** one hidden in each lesson (under a desk, in a cubby, behind a lunch tray), like
-   today's hats in wiggly bushes. Found stickers fill a sticker book with a page per room.
+2. **Stickers:** one hidden in each lesson, in a wiggly backpack (Block Corner) or lunch box (Snack
+   Time); walking up to it finds it. Found stickers fill the sticker book on the hallway bench.
 3. **Coins:** each puzzle pays coins into Fip's piggy bank. Before the School Store opens they buy
    dress-up items from Fip's cubby; once it opens, paying uses real Canadian coin pictures.
-4. **Dress-up:** backpacks, lunchboxes, picture-day outfits and hats. Everything owned in the
-   jungle version carries over.
+4. **Dress-up:** hats and outfits from Fip's cubby (11 in M1; backpacks and picture-day outfits come
+   later). Everything owned in the jungle version carries over, and so do the jungle berries, as
+   coins.
 5. **Trophies:** one per room finished (Counting Champ, Snack Fixer, Number Line Ace...), on the
    hallway shelf.
 6. **Star of the Week:** finishing a room puts Fip's picture on the hallway board with that room's
@@ -31,3 +32,4 @@ boxes. Serves "a school kids recognise" and "parents trust it".
 
 ## History
 - 2026-12-31: designed.
+- 2026-12-31: M1 built: stars, stickers, coins, cubby, trophies, Star of the Week and the jar.

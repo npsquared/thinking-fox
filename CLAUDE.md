@@ -13,7 +13,9 @@ true to the code with the `game-docs` skill whenever a feature is designed, buil
 ## Rules for this repository
 
 - Edit `source/`, then run `python3 source/build.py` to rebuild `index.html`. Never edit
-  `index.html` by hand.
+  `index.html` by hand. The same command builds the school edition, `school/index.html`, from
+  `source/school/` plus the shared kit, voice and music files; its voice lines are listed in
+  `source/school/lines.py` and packed into `source/school/voices.json`.
 - Any merge to `main` goes live on GitHub Pages. Base every pull request on `main`.
 - Players never sign up. Progress stays in the browser under the save key `foxmetic`; keep
   that key so nobody loses progress.
