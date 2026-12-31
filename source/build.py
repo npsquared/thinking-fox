@@ -1,4 +1,5 @@
-"""Join the source files into ../index.html, the one page that is the whole game, and ../school/index.html, the school edition.
+"""Join the source files into the pages of the game: ../index.html is Maple Hollow School, the game itself;
+../jungle/index.html keeps the retired Jungle Islands version; ../school/index.html sends old links to the main page.
 Usage: python3 source/build.py [TEST_PAGE]   (TEST_PAGE also writes a silent-able copy with its insides on window.T)"""
 import os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
@@ -8,9 +9,10 @@ ORDER = ('core', 'tune', 'voice', 'kit', 'sprites', 'land', 'levels', 'play', 'g
 HOOK = "window.T={findWay,wayTo,wishAt,toWorld,fingerDown,fingerMove,fingerUp,get goal(){return goal},get finger(){return finger},resize,paintTale,crisp,isleArt,P,cam,keys,save,tick,frame,makeQ,placeFox,at,paw,pawDoes,logAt,laidSum,dry,nextStop,showHint,startLevel,score,tuneUp,strike,STEP,say,CLIPS,TALE,ENDING,CHAPTERS,storySoFar,enterLevel,finish,WEAR,LEVELS,openTale,turnPage,readAloud,get talking(){return talking},openTrail,layTrail,STOPS,get walk(){return walk},canFill,canFinish,spare,isleOf,atDock,total,get M(){return M},get ISLES(){return ISLES},get L(){return L},get mode(){return mode},get active(){return active}};"
 page = read('head.html') + ''.join(read(name + '.js') for name in ORDER) + '</script>\n</body>\n</html>\n'
 page = page.replace('/*VOICES*/', read('voices.json'))
-open(os.path.join(here, '..', 'index.html'), 'w', encoding='utf-8').write(page)
+os.makedirs(os.path.join(here, '..', 'jungle'), exist_ok=True)
+open(os.path.join(here, '..', 'jungle', 'index.html'), 'w', encoding='utf-8').write(page)
 
-# The school (the new edition, tried out on its own page while the jungle game stays live): its own markup, styles and code, sharing the pixel kit, voice and music.
+# The school, the main page since 2026-12-31: its own markup, styles and code, sharing the pixel kit, voice and music.
 SCHOOL = ('core', 'tune', 'voice', 'kit', 'sprites', 'gui', 'school/base', 'school/art', 'school/rooms', 'school/lessons', 'school/game', 'school/menus', 'school/parents', 'school/story', 'school/main')
 SCHOOL_HOOK = "window.T={P,cam,keys,save,kid,tick,frame,things,hitAt,use,toWorld,fingerDown,fingerMove,fingerUp,findWay,startLesson,showLessons,openDoor,goHall,goTitle,play,openTale,turnPage,closeTale,openParents,openCheck,askNumber,LESSONS,PROLOGUE,CHAPTER,makePuzzle,askOf,lessonIntro,solvedWords,hintWords,readAloud,paw,tileX,TILEY,STATIONS,TABLES,get want(){return want},get L(){return L},get mode(){return mode},set mode(v){mode=v},get room(){return inRoom},get tale(){return tale},get page(){return page}};"
 def school_page():
@@ -21,8 +23,9 @@ def school_page():
     page = page.replace('<title>Thinking Fox</title>', '<title>Thinking Fox: Maple Hollow School</title>\n<meta name="claude:search" content="A cosy pixel-art math game for kindergarten to grade 2. Fip the fox and classmates fix a little animal school: build cube towers to count, take away snacks at Snack Time, and hop back on a number line. Gold stars, stickers, coins and trophies, a read-aloud storyteller and a parents\' corner.">')
     return (page + ''.join(read(name + '.js') for name in SCHOOL) + '</script>\n</body>\n</html>\n').replace('/*VOICES*/', read('school/voices.json'))
 school = school_page()
-os.makedirs(os.path.join(here, '..', 'school'), exist_ok=True)
-open(os.path.join(here, '..', 'school', 'index.html'), 'w', encoding='utf-8').write(school)
+open(os.path.join(here, '..', 'index.html'), 'w', encoding='utf-8').write(school)
+os.makedirs(os.path.join(here, '..', 'school'), exist_ok=True)  # the preview's address, from before the school became the main page
+open(os.path.join(here, '..', 'school', 'index.html'), 'w', encoding='utf-8').write('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Thinking Fox</title><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"></head><body><a href="../">Thinking Fox</a></body></html>\n')
 
 if len(sys.argv) > 1:
     page = page.replace('async function say(text) {', 'async function say(text) { (window.SAID ||= new Set()).add(text); if (window.QUIET) return;')

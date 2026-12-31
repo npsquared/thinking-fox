@@ -12,13 +12,13 @@ true to the code with the `game-docs` skill whenever a feature is designed, buil
 
 ## Rules for this repository
 
-- Edit `source/`, then run `python3 source/build.py` to rebuild `index.html`. Never edit
-  `index.html` by hand. The same command builds the school edition, `school/index.html`, from
-  `source/school/` plus the shared kit, voice and music files; its voice lines are listed in
-  `source/school/lines.py` and packed into `source/school/voices.json`.
+- Edit `source/` (the school is `source/school/`), then run `python3 source/build.py`. It writes
+  `index.html` (Maple Hollow School, the game), `jungle/index.html` (the retired Jungle Islands
+  version) and `school/index.html` (a redirect from the old preview address). Never edit them by hand.
 - Any merge to `main` goes live on GitHub Pages. Base every pull request on `main`.
 - Players never sign up. Progress stays in the browser under the save key `foxmetic`; keep
   that key so nobody loses progress.
-- Any new or changed spoken line needs a recording in `source/voices.json` (see `source/voice/`).
+- Any new or changed spoken line needs a recording: school lines in `source/school/lines.py` and
+  `source/school/voices.json`, jungle lines in `source/voices.json` (see `source/voice/`).
 - Top-down play only. No platformer jumping or block bumping.
 - Test touch on a phone held upright (480x590) and a landscape tablet (960x535).
