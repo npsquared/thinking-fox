@@ -12,11 +12,11 @@ const rem = () => parseFloat(getComputedStyle(document.body).fontSize);
 const poke = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// Each child on this device has a profile. Everything stays in this browser, under the old key, so nobody loses what they had.
+// Each child on this device has a profile, with a made-up name (user, see names.js); name is only a grown-ups' note. Everything stays in this browser, under the old key, so nobody loses what they had.
 const BADGES = ['fox', 'turtle', 'piglet', 'chick', 'bear', 'bunny'];
 const GRADES = ['K', '1', '2'];
 function newKid(id, from = {}) {
-  return { id, name: '', badge: BADGES[(id - 1) % BADGES.length], grade: 'K', coins: from.coins || 0, owned: [...(from.owned || [])], hat: from.hat || '', outfit: from.outfit || '', done: {}, stickers: [], skill: {}, seen: {}, stats: {}, today: { d: '', s: 0 }, open: false };
+  return { id, name: '', user: null, badge: BADGES[(id - 1) % BADGES.length], grade: 'K', coins: from.coins || 0, owned: [...(from.owned || [])], hat: from.hat || '', outfit: from.outfit || '', done: {}, stickers: [], skill: {}, seen: {}, stats: {}, today: { d: '', s: 0 }, open: false };
 }
 if (!Array.isArray(save.kids) || !save.kids.length) { save.kids = [newKid(1, save)]; save.kid = 1; } // the jungle player's berries and hats come along
 save.limit ??= 0; save.sound ??= { music: true, voice: true, sfx: true }; save.next ??= save.kids.reduce((n, k) => Math.max(n, k.id), 0) + 1;

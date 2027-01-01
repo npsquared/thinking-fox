@@ -1,6 +1,6 @@
 // ---------- buttons, keys, touch and the loop ----------
 const tap = (id, fn) => $(id).addEventListener('click', () => { wake(); $(id).blur(); fn(); });
-tap('play', play); tap('tell', () => openTale(storySoFar(), goTitle));
+tap('play', play); tap('mecard', () => whoPlays(true)); tap('rename', () => pickName(goTitle, goTitle)); tap('reroll', newNames); tap('thatsme', nameChosen); tap('namesback', namesBack); tap('tell', () => openTale(storySoFar(), goTitle));
 tap('onward', () => turnPage(page + 1)); tap('skip', closeTale); tap('retell', () => say(tale[page].text));
 tap('lessonsback', () => { show('lessons', false); goHall(doorSpot(listRoom)); });
 tap('resume', () => pause(false)); tap('pause', () => pause(true)); tap('restart', () => startLesson(L.room, L.i)); tap('tohall', () => { const r = L.room; show('paused', false); goHall(doorSpot(r)); });
@@ -26,7 +26,7 @@ function paw() {
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'paw', Enter: 'paw', KeyE: 'paw' };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest && e.target.closest('input')) return;
-  if (e.code === 'Escape') { if (mode === 'play') pause(true); else if (mode === 'paused' && $('check').hidden) pause(false); else if (mode === 'box') shutBox(); else if (!$('check').hidden || mode === 'parents') backFromCheck(); else if (mode === 'menu') $('lessonsback').click(); return; }
+  if (e.code === 'Escape') { if (mode === 'play') pause(true); else if (mode === 'paused' && $('check').hidden) pause(false); else if (mode === 'box') shutBox(); else if (!$('check').hidden || mode === 'parents') backFromCheck(); else if (mode === 'menu') $('lessonsback').click(); else if (mode === 'names' && !$('namesback').hidden) namesBack(); return; }
   if (e.code === 'KeyP') { if (mode === 'play') pause(true); else if (mode === 'paused') pause(false); return; }
   if (e.code === 'KeyM') return setMute(!save.mute);
   const k = KEYS[e.code], onButton = document.activeElement && document.activeElement !== document.body;
@@ -64,6 +64,6 @@ function step(now) {
   if ((saved += dt) > 10) { saved = 0; if (mode === 'play' || mode === 'hall') store(); }
   if (mode !== 'parents') frame(); music();
 }
-resize(); drawLogo(); drawHearts(); goTitle();
+resize(); drawLogo(); drawHearts(); firstScreen();
 requestAnimationFrame(loop);
 })();

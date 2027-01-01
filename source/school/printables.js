@@ -6,7 +6,7 @@ document.body.appendChild(sheet);
 let printing = '';
 const picture = (c, k = 3, alt = '') => `<img src="${c.toDataURL()}" width="${c.width * k}" height="${c.height * k}" alt="${alt}">`;
 const topFor = () => ({ K: 10, 1: 15, 2: 20 })[kid().grade] || 10;
-const kidName = () => kid().name || 'Player ' + kid().id;
+const kidName = () => nameOf(kid());
 function towerPic(n) { // a tower of cubes, in two columns past 10
   const cols = n > 10 ? 2 : 1, c = document.createElement('canvas'); c.width = cols * 14; c.height = 9 * Math.min(n, 10) + 4; const g = c.getContext('2d');
   for (let i = 0; i < n; i++) { const col = i >= 10 ? 1 : 0, j = i % 10; g.drawImage(keep('pcube' + (i % 4), () => cubeArt(i % 4)), col * 14 + 1, c.height - 12 - j * 9); }

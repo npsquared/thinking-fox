@@ -1,6 +1,6 @@
 # Thinking Fox — Game Design Document
 
-**Version:** 0.8 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.9 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 Thinking Fox is a cosy top-down pixel-art school adventure where children from kindergarten to
@@ -64,6 +64,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
 | Story pages | in progress | MVP | Prologue, a chapter per room and the 100th day finale, all voiced; the prologue and the Block Corner, Classroom and Snack Time chapters are in; characters speak in their own voices | — |
 | Classroom | in progress | MVP | Adding within 20 with number rods on the floor number line, seven lessons | [design](features/classroom/design.md) |
 | Printables | in progress | MVP | A worksheet per room with numbers for the child's grade, and a certificate per finished room, printed from the parents' corner | [design](features/printables/design.md) |
+| Player names | in progress | MVP | Made-up names like "Sunny Bunny 7", picked by picture and read aloud; Who's playing? on opening | [design](features/player-names/design.md) |
 | Gym | idea | later | Tens and ones and skip counting with bins of ten balls | — |
 | School Store | idea | later | Pay with Canadian coins for party supplies and collectibles | — |
 | Art Room | idea | later | Grade 2 bonus: equal groups and fair sharing | — |
@@ -112,7 +113,8 @@ walk into a room → meet a helper with a problem → build the answer with cube
 | D-016 | 2027-01-01 | The classmates are drawn as kids of Fip's size, standing on two feet in school clothes; Ellie is only a little taller | the jungle friends scaled up | owner: they looked like Fip's pets, and Ellie was huge | all scenes |
 | D-017 | 2027-01-01 | Storyteller Bella is built in; the Heart and Bella mix and Sarah are kept as options only the owner switches, with `?storyteller=mix` or `?storyteller=sarah` (`bella` switches back), remembered on that device; the other two are separate files, `voices/mix.json` and `voices/sarah.json`, fetched only when chosen | all three inside the page | owner ranked Bella, the mix, then Sarah; three voices inside would triple the page size | voice |
 | D-018 | 2027-01-01 | Characters speak their own lines in voices of their own (Miss Toulouse bf_emma, Mr. Bucky bm_george, Percy am_puck, Mags af_jessica, Hazel bf_isabella, Tilly af_nicole, Dot bf_lily, Fip af_nova); the storyteller narrates the rest. A story line starting `@name` is that character's; their recordings are built into the page whichever storyteller is chosen | the storyteller reads everything | owner asked for different voices for Miss Toulouse and every other character who speaks | story pages, voice |
-| D-019 | 2027-01-01 | Every question is checked against the last three of its lesson, so no number the child sees or answers repeats round after round; in Snack Time a bouncing arrow shows what to tap (at once the first time, then after 6 s of waiting) and the answer numbers glow and stay in view | only stopping the same question twice in a row | a 5-year-old's playtest: 10 came four times in a row, and taking away was not clear | [Snack Time](features/snack-time/design.md), all lessons |
+| D-019 | 2027-01-01 | Each child gets a made-up name (a word, a badge animal, a number to 20) from hand-checked lists, picked by picture; on the device only for now, an online progress board later | typed names; an online board now | owner wants names for a progress board and report; made-up names keep children's privacy; a board needs a server | [player names](features/player-names/design.md), [parents' corner](features/parents-corner/design.md) |
+| D-020 | 2027-01-01 | Every question is checked against the last three of its lesson, so no number the child sees or answers repeats round after round; in Snack Time a bouncing arrow shows what to tap (at once the first time, then after 6 s of waiting) and the answer numbers glow and stay in view | only stopping the same question twice in a row | a 5-year-old's playtest: 10 came four times in a row, and taking away was not clear | [Snack Time](features/snack-time/design.md), all lessons |
 
 ## Open questions
 - **Assumptions to confirm:** every name in the story doc; the reward numbers in
@@ -123,7 +125,8 @@ walk into a room → meet a helper with a problem → build the answer with cube
   "Done" after counting; we'll watch for it in the first playtest.
 
 ## Change log
-**0.9 (2027-01-01):** after a 5-year-old's playtest on an iPad: more varied numbers (D-019), Fill the frame's cards no longer fall off the bottom of the screen, and Snack Time shows what to tap.
+**0.10 (2027-01-01):** after a 5-year-old's playtest on an iPad: more varied numbers (D-020), Fill the frame's cards no longer fall off the bottom of the screen, and Snack Time shows what to tap.
+**0.9 (2027-01-01):** player names: a made-up name for each child, the name picker and Who's playing; D-019.
 **0.8 (2027-01-01):** printables in the parents' corner: a worksheet per room and a certificate per finished room.
 **0.7 (2027-01-01):** the Classroom chapter (holes in the number line, Mr. Bucky's rods, the glowing marble, Percy blames Mags); Percy's blame moves from Block Corner's end to the Classroom's; D-018 character voices.
 
