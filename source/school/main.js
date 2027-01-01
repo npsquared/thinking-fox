@@ -18,7 +18,7 @@ tap('mute', () => setMute(!save.mute)); setMute(save.mute);
 function letGo() { keys.left = keys.right = keys.up = keys.down = false; finger = goal = route = null; }
 // Space uses what is nearest to Fip: the thing she stands by, or the number-line tile under her feet.
 function paw() {
-  const tile = inRoom === 'lunch' && L && L.p.kind !== 'eat' ? tileAt(P.x, P.y) : -1;
+  const tile = L && (inRoom === 'lunch' && L.p.kind !== 'eat' || inRoom === 'class' && rodsOnTop(L.p) && rodsReady(L.p)) ? tileAt(P.x, P.y) : -1;
   if (tile >= 0) return answer(tile);
   const t = things().filter((q) => q.k !== 'tile' && Math.hypot(q.spot.x - P.x, q.spot.y - P.y) < Math.max(140, Math.min(q.reach, 200))).sort((a, b) => Math.hypot(a.spot.x - P.x, a.spot.y - P.y) - Math.hypot(b.spot.x - P.x, b.spot.y - P.y))[0];
   if (t) use(t); else sfx.bonk();

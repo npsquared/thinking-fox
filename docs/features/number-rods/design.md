@@ -1,6 +1,6 @@
 # Number rods
 
-**Status:** changed — code pending · **Updated:** 2026-12-31 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2027-01-01 · [GDD](../../GDD.md)
 
 The heart of the adding puzzles. Each rod is as long as its number, so joining a 3 and a 5 makes a
 rod exactly as long as an 8. Today the rods are logs that bridge jungle rivers; in the school they
@@ -26,4 +26,5 @@ The rules and numbers below are today's code; only the look and the setting chan
 
 ## History
 - 2026-12-23: built as number logs in Jungle Islands.
-- 2026-12-31: becomes number rods in the school (D-006); code pending.
+- 2026-12-31: becomes number rods in the school (D-006).
+- 2027-01-01: built in the [Classroom](../classroom/design.md): the rods fill holes in the floor number line and lie end to end from 0 for sums; too-long and too-short rods blink and go back.

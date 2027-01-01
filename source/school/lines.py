@@ -31,6 +31,13 @@ def lines():
     add('Your cubby!', 'Pick something to wear.', *[f'You need {c} coins.' for c in map(int, re.findall(r"cost: (\d+)", src('menus.js')))], 'Finish lessons to get more!', 'It is yours!')
     add('You have 1 sticker!', *[f'You have {n} stickers!' for n in range(2, 15)], 'Find stickers in wiggly bags!', 'You have 1 trophy!', 'You have 2 trophies!', 'Finish a room to win a trophy!',
         'The Counting Jar has 1 marble.', *[f'The Counting Jar has {n} marbles.' for n in range(0, 15) if n != 1], 'Ding, ding! Tidy-up time.', 'See you next time!')
+    # the Classroom's number rods
+    add('Which rod fills it?', 'Lay the rods, then hop to where they end!', 'Add all three rods!', 'Which rod fills the rest?', 'Where do the rods end?', 'Lay the rods first!', 'Count along the rods!',
+        'Too long! Try another rod.', 'Too long! Try a shorter rod.', 'Too short! Try a longer rod.', "Let's go to the Classroom!", 'The Classroom.', 'Finish the Classroom first!', 'You won the Rod Master trophy!', 'You have 3 trophies!')
+    for c in range(1, 11): add(f'This hole is {c} long.', f'The {c} rod is in.', f'Fill it with rods that make {c}!')
+    for a in range(1, 11):
+        for b in range(1, 11): add(f'What is {a} plus {b}?')
+    add(*[f'You have {n} stickers!' for n in range(15, 22)], *[f'The Counting Jar has {n} marbles.' for n in range(15, 22)])
     return [x for x in dict.fromkeys(out) if x]
 
 WORDS = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()

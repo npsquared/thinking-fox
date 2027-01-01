@@ -10,7 +10,7 @@ The whole game is one file, `index.html`, with the pictures, music and voice ins
 
 ## How it plays
 
-- Fip walks the hallway; each door is a room, and the next one to play glows. Block Corner (counting to 20) and Snack Time (taking away within 20) are open, more rooms are coming.
+- Fip walks the hallway; each door is a room, and the next one to play glows. Block Corner (counting to 20), the Classroom (adding within 20 with number rods) and Snack Time (taking away within 20) are open, more rooms are coming.
 - Each room has 7 lessons of 5 puzzles. A wrong answer costs a heart and then counts along with the child.
 - Questions follow the child: the grade sets where a room starts, then right first answers make the numbers bigger and mistakes make them smaller.
 - Rewards are school things: up to 3 gold stars per lesson, a sticker hidden in a wiggly bag, coins for hats in Fip's cubby, a trophy per room, Star of the Week and the Counting Jar.
