@@ -31,16 +31,18 @@ function startLesson(r, i) {
   say(lessonIntro(l) + (touchy && !save.guided ? '|Tap where you want Fip to go!' : ''));
 }
 function newPuzzle() {
-  const p = makePuzzle(L.room, L.l, L.n); p.st = STATIONS[L.n % STATIONS.length]; p.tb = p.kind === 'left' ? TABLES[1] : p.kind === 'eat' ? TABLES[0] : TABLES[L.n % 2]; // Ellie eats the grapes, Percy takes the extras
+  const p = makePuzzle(L.room, L.l, L.n); p.st = STATIONS[L.n % STATIONS.length]; p.tb = p.kind === 'left' ? TABLES[1] : TABLES[0]; // Ellie eats the grapes; Percy's table, the one nearer the small numbers, has the rest, so the plate and the answers fit on a phone together
+  if (p.kind === 'frame') p.st = { x: p.st.x, y: Math.min(p.st.y, ROOMS.corner.h - 270) }; // its three number cards stand below the frame, so a station near the bottom wall moves up
   if (p.kind === 'peek') { p.shown = false; p.peek = 2.2; }
   if (p.kind === 'left') { p.eaten = 0; p.eating = .9; }
   if (p.kind === 'hop' && L) setTimeout(() => { if (L && L.p === p) { Object.assign(P, { x: tileX(p.m), y: TILEY + 20, dir: 'front' }); L.lit = p.m; cam.snap = true; } }, 0);
-  grid = null;
+  grid = null; if (L) L.idle = 0;
   // Fip walks over to the next tower or plate, so the camera never has to show the whole room
   const to = spotFor(p); if (to && L.n > 0 && Math.hypot(to.x - P.x, to.y - P.y) > 120) goal = { x: to.x, y: to.y, still: 0 };
   return p;
 }
-const spotFor = (p) => L.room === 'class' ? rodSpot(p) : L.room === 'corner' ? { x: p.st.x, y: p.st.y + 110 } : p.kind === 'hop' ? null : { x: p.tb.x, y: p.kind === 'eat' ? p.tb.y + 90 : TILEY - 70 };
+const spotFor = (p) => L.room === 'class' ? rodSpot(p) : L.room === 'corner' ? { x: p.st.x, y: p.st.y + 110 } : p.kind === 'hop' ? null : p.kind === 'eat' ? { x: p.tb.x, y: p.tb.y + 90 } : { x: clamp(p.tb.x, tileX(0), tileX(lineTop(p))), y: TILEY - 70 }; // by the numbers the answer can be
+const lineTop = (p) => p.kind === 'hop' ? p.m - 1 : p.kind === 'facts' ? p.c : p.m;
 const tileX = (i) => TILE0 + i * TILEW;
 const tileAt = (x, y) => { const i = Math.round((x - TILE0) / TILEW); return i >= 0 && i <= 20 && Math.abs(x - tileX(i)) < 30 && Math.abs(y - TILEY + 15) < 45 ? i : -1; };
 
@@ -83,7 +85,7 @@ function things() {
 }
 const hitAt = (w) => things().filter((t) => Math.abs(w.x - t.x) < t.w && w.y > t.y - t.up && w.y < t.y + t.down).sort((a, b) => Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y))[0];
 const nearFip = (t) => t.reach > 0 && Math.hypot(t.spot.x - P.x, t.spot.y - P.y) < t.reach;
-function use(t) { if (mode !== 'play' && mode !== 'hall') return; wake(); P.face = t.x > P.x ? 1 : -1; t.act(); }
+function use(t) { if (mode !== 'play' && mode !== 'hall') return; wake(); if (L) L.idle = 0; P.face = t.x > P.x ? 1 : -1; t.act(); }
 
 // ---------- the puzzles ----------
 const p0 = () => L && L.p;
@@ -125,7 +127,7 @@ function answer(v) {
   if (v === p.ans) solve(p); else wrong(p, p.kind === 'frame' ? 'Count the empty spots!' : p.kind === 'hop' ? 'Count each hop!' : 'Count what is left!');
 }
 function solve(p) {
-  p.done = true; const clean = p.tries === 0, k = kid();
+  p.done = true; const clean = p.tries === 0, k = kid(); k.seen['how' + p.kind] = true;
   if (clean) { L.first++; k.skill[L.room] = clamp((k.skill[L.room] ?? 0) + (k.skill[L.room] < 2 ? 1 : .5), 0, TOPSTEP); }
   tally(clean); addCoins(clean ? 5 : 3); const at = where(p); floater(at.x, at.y - 80, '+' + (clean ? 5 : 3));
   store(); hush(); sfx.yes(); P.joy = 1.2; puff(at.x, at.y - 40, 34, PARTY, 330); L.yay = 1.5;
@@ -264,7 +266,7 @@ function tick(dt) {
   for (const f of fly) f.t += dt; fly = fly.filter((f) => f.t < f.d);
   P.joy = Math.max(0, P.joy - dt);
   if (L) { L.yay = Math.max(0, L.yay - dt); L.drop = Math.max(0, L.drop - dt * 5); L.ding = Math.max(0, (L.ding || 0) - dt); if (L.munch) L.munch.t -= dt; }
-  if (mode === 'play' || mode === 'hall') { const k = kid(); playedToday(); k.today.s += dt; if (L) L.time += dt; }
+  if (mode === 'play' || mode === 'hall') { const k = kid(); playedToday(); k.today.s += dt; if (L) { L.time += dt; L.idle = P.moving || finger || goal ? 0 : (L.idle || 0) + dt; } }
   if (mode !== 'play' && mode !== 'hall') return;
   const p = p0(); if (p && ROD_KINDS.includes(p.kind)) rodTick(p, dt);
   if (p && p.kind === 'peek' && p.peek > 0 && (p.peek -= dt) <= 0) { if (!p.shown) { p.shown = true; showCard(); say(askOf(p)); } }
@@ -290,7 +292,10 @@ function keepInView() {
   if (L.room === 'class') rodView(p, add);
   else if (L.room === 'corner') { const s = p.st, top = clamp(Math.max(p.n || 0, p.a || 0, p.b || 0, p.have || 0, 5), 5, 10); add(s.x - 240, s.y - top * 22.5 - 90, s.x + 240, s.y + (p.kind === 'frame' ? 200 : 60)); }
   else if (p.kind === 'eat' || p.kind === 'left' && p.eaten < p.k) { const t = p.tb; add(t.x - 220, t.y - 230, t.x + 220, t.y + 30); }
-  else { const t = p.tb; if (p.kind === 'hop') add(tileX(Math.max(0, p.m - 6)) - 40, TILEY - 60, tileX(p.m) + 40, TILEY + 20); else add(t.x - 200, t.y - 125, t.x + 200, t.y); add(P.x - 230, TILEY - 60, P.x + 230, TILEY + 20); }
+  else if (p.kind === 'hop') { add(tileX(Math.max(0, p.m - 6)) - 40, TILEY - 60, tileX(p.m) + 40, TILEY + 20); add(P.x - 230, TILEY - 60, P.x + 230, TILEY + 20); }
+  else { // the numbers the answer can be, from 0 up, always in sight; the table too, unless that would make them too small to tap
+    const t = p.tb, x0 = tileX(0) - 40, x1 = Math.max(tileX(lineTop(p)) + 40, x0 + 300); add(x0, TILEY - 60, x1, TILEY + 20);
+    if (Math.max(b.x1, t.x + 200) - Math.min(b.x0, t.x - 200) < (W - 16) / (S * .62)) add(t.x - 200, t.y - 125, t.x + 200, t.y); }
   return b;
 }
 function frame() {
@@ -314,6 +319,7 @@ function frame() {
   list.sort((a, b) => a[0] - b[0]); for (const [, f] of list) f(cx);
   for (const f of fly) { const k = f.t / f.d, x = f.x0 + (f.x1 - f.x0) * k, y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * Math.PI) * 90; if (f.k === 'cube') paintCube(cx, x, y, 0); else if (f.k === 'rod') paintRod(cx, f.n, x, y); else paintSnack(cx, f.s, x, y); }
   if (mode === 'play' || mode === 'hall') paintPointer(cx);
+  if (mode === 'play') paintShowMe(cx);
   for (const b of bits) { cx.globalAlpha = Math.min(1, b.t * 3); const q = b.r > 7 ? 3 : 2; cx.fillStyle = b.c; cx.fillRect(Math.round(b.x * PX) / PX, Math.round(b.y * PX) / PX, q / PX, q / PX); }
   for (const f of floaters) { cx.globalAlpha = Math.min(1, f.t * 2); pix(cx, words(f.text, '#ffc928', INK, 1), f.x, f.y); } cx.globalAlpha = 1;
 }
@@ -351,7 +357,7 @@ function paintStation(put, p, s) {
   });
 }
 const bagArt = (box) => { const s = new Art(30, 30); if (box) { s.part(s.rr(2, 10, 27, 28, 3), '#3a86ea', '#8cc2ff', '#2458a8', INK, 2); s.part(s.rr(10, 4, 19, 11, 2), '#2458a8', null, null, INK); s.part(s.rect(4, 16, 25, 17), '#ffc928'); } else { s.part(s.rr(3, 6, 26, 28, 6), '#ef5a4a', '#ff9d8f', '#a8231f', INK, 2); s.part(s.rr(7, 16, 22, 26, 3), '#d8402f', null, null, INK); s.draw(INK, [[10, 6], [12, 2], [17, 2], [19, 6]]); } return s.done(15, 29); };
-const paintDoneTower = (g, q, s) => { paintBase(g, s.x, s.y + 10); const n = q.kind === 'frame' ? 10 : q.kind === 'more' ? q.a : q.n; if (n > 10) { paintTower(g, s.x - 18, s.y, 10); paintTower(g, s.x + 18, s.y, n - 10, 10); } else paintTower(g, s.x, s.y, n); };
+const paintDoneTower = (g, q, s) => { s = q.st || s; paintBase(g, s.x, s.y + 10); const n = q.kind === 'frame' ? 10 : q.kind === 'more' ? q.a : q.n; if (n > 10) { paintTower(g, s.x - 18, s.y, 10); paintTower(g, s.x + 18, s.y, n - 10, 10); } else paintTower(g, s.x, s.y, n); };
 const paintToppled = (g, s, i) => { const r = seeded(i * 31 + 7); for (let j = 0; j < 7; j++) paintCube(g, s.x - 90 + r() * 180, s.y - 10 + r() * 40, Math.floor(r() * 4)); };
 // a soft arrow to the next thing to do, and a paw print where Fip is walking
 function paintPointer(g) {
@@ -360,6 +366,27 @@ function paintPointer(g) {
   if (P.moving || finger) return; const t = nextThing(); if (!t) return;
   const d = Math.hypot(t.x - P.x, t.y - P.y); if (d < 220) return; const a = Math.atan2(t.y - 40 - (P.y - 60), t.x - P.x), b = calm ? 0 : Math.sin(clock * 5) * 6;
   arrow(g, P.x + Math.cos(a) * (70 + b), P.y - 60 + Math.sin(a) * (70 + b), a, 1);
+}
+// Show me: in Snack Time a bouncing arrow points at what to tap, at once the first time a child meets a kind of question,
+// and again whenever they wait. Taking away is new to most five-year-olds, and "give the extras" or "hop to the answer" is not enough on its own.
+function showMe() {
+  const p = p0(); if (!L || L.room !== 'lunch' || !p || p.done || mode !== 'play') return null;
+  if (L.idle < (kid().seen['how' + p.kind] ? 6 : 1.2) || L.yay > 0) return null;
+  const t = p.tb;
+  if (p.kind === 'eat') {
+    if (p.have > p.n) { const i = p.have - 1, f = Math.floor(i / 10), j = i % 10; return { x: t.x - (p.m > 10 ? 165 : 82.5) + 25 + f * 165 + (j % 5) * 30, y: t.y - 150 + Math.floor(j / 5) * 30 }; } // the last snack on the plate
+    if (p.have < p.n) return { x: t.x - 10, y: t.y - 190 }; // Percy has one too many: tap him to get it back
+    return { x: t.x + 175, y: t.y - 125 }; // the bell
+  }
+  if (p.kind === 'left' && p.eaten < p.k) return null; // Ellie is still eating
+  return { from: 0, to: lineTop(p) }; // the answer is a number on the floor, between 0 and where the question starts; // no arrow here, as an arrow over one number would look like the answer
+}
+function paintShowMe(g) {
+  const m = showMe(); if (!m) return; const b = calm ? 0 : Math.abs(Math.sin(clock * 4)) * 12;
+  if (m.to === undefined) return arrow(g, m.x, m.y - b, Math.PI / 2, 1);
+  const x0 = tileX(m.from) - 36, x1 = tileX(m.to) + 36, y0 = TILEY - 50, y1 = TILEY + 10, r = 7.5; // a glowing frame round the numbers to choose from
+  g.globalAlpha = calm ? 1 : .8 + .2 * Math.sin(clock * 5); g.fillStyle = INK; g.fillRect(x0 - r, y0 - r, x1 - x0 + 2 * r, r); g.fillRect(x0 - r, y1, x1 - x0 + 2 * r, r); g.fillRect(x0 - r, y0, r, y1 - y0); g.fillRect(x1, y0, r, y1 - y0);
+  g.fillStyle = '#ffc928'; g.fillRect(x0 - 5, y0 - 5, x1 - x0 + 10, 5); g.fillRect(x0 - 5, y1, x1 - x0 + 10, 5); g.fillRect(x0 - 5, y0, 5, y1 - y0); g.fillRect(x1, y0, 5, y1 - y0); g.globalAlpha = 1;
 }
 function nextThing() {
   if (inRoom === 'hall') { const r = nextRoom(); if (!r) return null; const i = DOORS.indexOf(r); return { x: 230 + i * 250, y: ROOMS.hall.wall + 40 }; }

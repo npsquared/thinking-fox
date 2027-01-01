@@ -25,6 +25,8 @@ body { background: #5a3818; }
 #kidbadge { margin-left: .4em; }
 #purse svg { width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); }
 #eq > span:not(.g):not(.q):not(.line) { font-size: .8em; align-self: center; }
+#eq .line { align-items: center; }
+#eq .minus { display: block; width: .72em; height: .19em; background: currentColor; margin: 0 .04em; }
 #count i.x { background: #fff; color: var(--ink); position: relative; }
 #count i.x::after { content: ""; position: absolute; inset: 15% 15%; background: linear-gradient(45deg, transparent 44%, #e0352b 44%, #e0352b 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, #e0352b 44%, #e0352b 56%, transparent 56%); }
 #count i.a { background: #2a68d0; } #count i.b { background: #e0352b; }
