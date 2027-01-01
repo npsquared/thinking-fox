@@ -1,36 +1,49 @@
 // ---------- the story: the 100th Day Mystery ----------
 // Every text line is recorded; | splits a line into the parts the storyteller says.
+// A part that starts with @name is said by that character, in their own voice; the rest is the storyteller.
+const SPEAKERS = { fip: 'Fip', tilly: 'Tilly', percy: 'Percy', dot: 'Dot', ellie: 'Ellie', mags: 'Mags', toulouse: 'Miss Toulouse', bucky: 'Mr. Bucky', hazel: 'Hazel' };
 const PROLOGUE = [
   { at: 'gate', text: "It's the first day at Maple Hollow School!|Fip the fox is a little nervous.|Squeak, squeak, go Fip's snow boots." },
-  { at: 'shoes', text: 'Oops! Fip forgot indoor shoes.|Tilly the turtle has a spare pair.|Thank you, Tilly!' },
-  { at: 'class', text: 'Meet the class!|Percy the piglet, Dot the chick and Ellie the elephant.|And a new kid: Mags the magpie, with a very shiny pin.' },
-  { at: 'teacher', text: 'This is Miss Toulouse, the kind giraffe teacher.|Mistakes help our brains grow, she says.' },
-  { at: 'jar', text: 'Look at the Counting Jar!|One marble for every school day.|When it holds 100, we will have a big party!' },
+  { at: 'shoes', text: 'Oops! Fip forgot indoor shoes.|Tilly the turtle has a spare pair.|@tilly Here you go, Fip!|@fip Thank you, Tilly!' },
+  { at: 'class', text: 'Meet the class!|Percy the piglet, Dot the chick and Ellie the elephant.|And a new kid: Mags the magpie, with a very shiny pin.|@mags Hi, everyone! Do you like my pin?' },
+  { at: 'teacher', text: 'This is Miss Toulouse, the kind giraffe teacher.|@toulouse Welcome, class! Remember, mistakes help our brains grow.' },
+  { at: 'jar', text: 'Look at the Counting Jar!|@toulouse One marble for every school day. When it holds 100, we will have a big party!' },
   { at: 'night', text: 'That night, the school is quiet.|But something in the jar softly glows...' },
 ];
 const CHAPTER = {
   corner: {
     start: [
       { at: 'toppled', text: 'Oh no! In the morning, the block towers are all knocked down.|And there is one marble fewer in the jar!' },
-      { at: 'help', text: 'Miss Toulouse needs help.|Can you build the towers again?|Count the cubes, then ring the bell!' },
+      { at: 'help', text: 'Miss Toulouse needs help.|@toulouse Can you build the towers again? Count the cubes, then ring the bell!' },
     ],
     end: [
-      { at: 'prints', text: 'All the towers stand tall again!|But look: tiny glittery footprints, shaped like stars.' },
-      { at: 'blame', text: "Percy shouts: It's Mags! She loves shiny things!|Mags flies off, very upset." },
+      { at: 'prints', text: 'All the towers stand tall again!|But look: tiny glittery footprints, shaped like stars.|@dot Who made those?' },
+    ],
+  },
+  class: {
+    start: [
+      { at: 'holes', text: 'The next morning, there are holes in the floor number line!|Nobody can line up for recess.|@toulouse Oh dear. We need something to fill those holes.' },
+      { at: 'bucky', text: 'Mr. Bucky the caretaker brings a box of number rods.|@bucky Each rod is as long as its number. Find the rods that fit!' },
+    ],
+    end: [
+      { at: 'marble', text: 'The number line is fixed!|Then a glowing marble rolls out from under a desk...' },
+      { at: 'blame', text: "Everyone gasps. Percy jumps up.|@percy It's Mags! She loves shiny things!|Mags flies off, very upset." },
     ],
   },
   lunch: {
     start: [
-      { at: 'lunch', text: 'At Snack Time, Hazel the hedgehog is in a flap.|The snack cups are all wrong!|And only the round snacks keep going missing.' },
-      { at: 'help2', text: 'Can you fix the snacks?|Percy and Ellie are happy to eat the extras!' },
+      { at: 'lunch', text: 'At Snack Time, Hazel the hedgehog is in a flap.|@hazel The snack cups are all wrong! And the round snacks keep going missing!' },
+      { at: 'help2', text: 'Can you help Hazel fix the snacks?|@percy Yum! Ellie and I can eat the extras!' },
     ],
     end: [
-      { at: 'alibi', text: 'Wait! Mags was helping Miss Toulouse at the School Store all morning.|So Mags did not take the marbles.' },
-      { at: 'sorry', text: 'Percy says sorry, and Mags shares a secret:|a box of shiny things for a party garland!|Now Mags is on the team.' },
+      { at: 'alibi', text: '@toulouse Wait! Mags was helping me at the School Store all morning.|So Mags did not take the marbles.' },
+      { at: 'sorry', text: '@percy I am sorry, Mags.|@mags That is okay! I am saving shiny things for a party garland.|Now Mags is on the team.' },
       { at: 'trail', text: 'And look! A trail of glitter leads to the gym...|What will we find there?|Coming soon!' },
     ],
   },
 };
+// What the page shows: the characters' words in quotes, after their names
+const told = (text) => text.split('|').map((t) => { const m = /^@(\w+) (.*)$/.exec(t); return m ? `${SPEAKERS[m[1]]}: \u201c${m[2]}\u201d` : t; }).join(' ');
 let tale = null, page = 0, pageAt = 0, afterTale = null;
 function openTale(pages, then) {
   mode = 'story'; tale = pages; afterTale = then; hush(); hideCard();
@@ -40,7 +53,7 @@ function openTale(pages, then) {
 function turnPage(n) {
   if (n >= tale.length) return closeTale();
   page = n; pageAt = clock; const p = tale[n];
-  $('told').textContent = p.text.replace(/\|/g, ' '); $('onward').textContent = n < tale.length - 1 ? 'Next' : "Let's go!";
+  $('told').textContent = told(p.text); $('onward').textContent = n < tale.length - 1 ? 'Next' : "Let's go!";
   $('dots').innerHTML = tale.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join(''); say(p.text);
 }
 function closeTale() { hush(); $('story').hidden = true; const then = afterTale; tale = null; afterTale = null; then && then(); }
@@ -79,7 +92,20 @@ const SCENES = {
   night(g, t, X, Y) { wallFloor(g, X, Y, { dark: true }); paintDesk(g, 0, 150, 140); paintJar(g, 0, 40, 3, true); const k = calm ? .5 : (Math.sin(t * 3) + 1) / 2; const q = Math.round(k * 4) / 4; shade(g, 0, 10, Math.round(40 + q * 20), Math.round(34 + q * 14), '#ffe26a' + Math.round(40 + q * 60).toString(16)); },
   toppled(g, t, X, Y) { wallFloor(g, X, Y); paintToppled(g, { x: -120, y: 130 }, 3); paintToppled(g, { x: 140, y: 150 }, 5); fip(g, 0, 160); pix(g, words('!', '#ffc928', INK, 2), 0, -60); },
   help(g, t, X, Y) { wallFloor(g, X, Y); paintGiraffe(g, -200, 150); paintBase(g, 40, 150); paintTower(g, 40, 140, Math.min(6, Math.floor(t * 2) + 1)); paintBin(g, -60, 160); paintBell(g, 150, 160, Math.floor(t * 2) % 2); fip(g, 220, 170, { joy: true }); },
-  prints(g, t, X, Y) { wallFloor(g, X, Y); paintTower(g, -220, 140, 7); paintTower(g, -170, 140, 9); paintPrints(g, -40, 150, 6); fip(g, 210, 160); },
+  prints(g, t, X, Y) { wallFloor(g, X, Y); paintTower(g, -220, 140, 7); paintTower(g, -170, 140, 9); paintPrints(g, -40, 150, 6); fip(g, 210, 160); pal(g, 'chick', 110, 155, -1, hop(t, 2)); tag(g, 'Dot', 110, 175); },
+  holes(g, t, X, Y) {
+    wallFloor(g, X, Y); paintGiraffe(g, 240, 140); tag(g, 'Miss Toulouse', 240, 162); fip(g, -210, 120);
+    const u = SEG / stage, x0 = -300; for (let i = 0; i <= 5; i++) if (i < 2 || i > 3) paintTile(g, x0 + i * u, 165, i, false);
+    pix(g, keep('hole2', () => holeArt(2)), x0 + 1.5 * u, 165); pix(g, words('?', '#ffc928', INK, 2), x0 + 2.5 * u, 100 + (calm ? 0 : Math.sin(t * 4) * 4));
+  },
+  bucky(g, t, X, Y) {
+    wallFloor(g, X, Y); paintBeaver(g, { x: -110, y: 160, yay: Math.floor(t * 2) % 2 === 0 }); tag(g, 'Mr. Bucky', -110, 180); fip(g, 265, 165, { joy: true });
+    const u = SEG / stage; [3, 2, 1].forEach((n, i) => { shade(g, 50 + n * u / 2, 172 - i * 52, Math.round(n * SEG / 2), 3); paintRod(g, n, 50, 160 - i * 52, u); });
+  },
+  marble(g, t, X, Y) {
+    wallFloor(g, X, Y); paintDesk(g, -150, 150, 140); fip(g, 200, 165); pal(g, 'chick', 90, 160, -1, 0); tag(g, 'Dot', 90, 180);
+    const x = -150 + (calm ? 160 : Math.min(160, t * 55)); pix(g, keep('glowball', () => { const s = new Art(18, 18); s.part(s.ell(0, 0, 17, 17), '#fff3b0'); s.part(s.ell(4, 4, 13, 13), '#ffd95c', '#ffffff', '#d08d12', INK); return s.done(9, 14); }), x, 150 + (calm ? 0 : -Math.abs(Math.sin(t * 6)) * 3));
+  },
   blame(g, t, X, Y) { wallFloor(g, X, Y); pal(g, 'piglet', -90, 150, 1, hop(t, 0), 1.3); paintMagpie(g, 140 + (calm ? 0 : Math.min(80, t * 30)), 120 - (calm ? 0 : Math.min(60, t * 20)), 1); fip(g, -230, 160); pix(g, words('!', '#ef5a4a', INK, 2), -90, 40); },
   lunch(g, t, X, Y) { wallFloor(g, X, Y, { checker: true, winx: 200 }); pix(g, keep('counter', counterArt), -40, 90); paintHedgehog(g, -150, 165); tag(g, 'Hazel', -150, 185); paintTray(g, 150, 160, 3, 'grape', 4); pix(g, words('?', '#ffc928', INK, 2), -150, 40); fip(g, 260, 170); },
   help2(g, t, X, Y) { wallFloor(g, X, Y, { checker: true }); pal(g, 'piglet', -160, 140, 1, hop(t, 0), 1.3); pal(g, 'elephant', 130, 150, -1, hop(t, 1)); fip(g, -20, 170, { joy: true }); },
