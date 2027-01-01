@@ -1,6 +1,6 @@
 # Thinking Fox — Game Design Document
 
-**Version:** 0.4 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.5 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 Thinking Fox is a cosy top-down pixel-art school adventure where children from kindergarten to
@@ -117,10 +117,12 @@ walk into a room → meet a helper with a problem → build the answer with cube
   [rewards](features/rewards/design.md); the grown-up check in [parents' corner](features/parents-corner/design.md);
   ages 4 to 7 for "kindergarten to grade 2" (Ontario kindergarten starts at 4).
 - **Risks:** one file may get too big once the new story's voice lines are in (Bella's whole-sentence
-  recordings are about 12 MB); we'll measure load time on a phone in M1. Kindergarten children may not grasp
+  recordings are about 8 MB at 32k); we'll measure load time on a phone in M1. Kindergarten children may not grasp
   "Done" after counting; we'll watch for it in the first playtest.
 
 ## Change log
+**0.5 (2027-01-01):** Bella inside the page at 32k to cut the page from 12 MB to 8 MB (owner's test); more praise for right answers.
+
 **0.4 (2027-01-01):** D-015 to D-017 after the owner's first play: teacher renamed, classmates resized, new storyteller.
 
 **0.3 (2026-12-31):** the school is the main page; D-014 added.

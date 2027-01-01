@@ -7,7 +7,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 src = lambda n: open(os.path.join(here, n), encoding='utf-8').read()
 # The storytellers (Kokoro v1.0, Apache 2.0, natural pitch). Bella is built into the game; the others load when chosen.
 STORYTELLERS = {'bella': (['af_bella'], 1.0), 'mix': (['af_heart', 'af_bella'], 1.0), 'sarah': (['af_sarah'], .95)}
-KBPS = '48k'
+KBPS = os.environ.get('KBPS', '32k')  # Bella inside the page is 32k to keep it small; mix and sarah were recorded at 48k
 
 def lines():
     out = []; add = lambda *a: out.extend(a)
@@ -22,7 +22,7 @@ def lines():
         'How many are left?', 'Hop to the answer!', 'How many were eaten?', 'Where do you land?')
     for c in range(2, 21):
         for a in range(1, c): add(f'{a} plus {c - a} makes {c}!', f'So {c} take away {a} makes what?')
-    add('Yes!', 'Great counting!', 'Super!', "That's right!", 'You did it!', 'Count both towers!', 'Too many! Count them!', 'Too few! Count them!', 'Not the same yet! Count them!',
+    add('Yes!', 'Great counting!', 'Super!', "That's right!", 'You did it!', 'Well done!', 'Good job!', 'That is correct!', 'Count both towers!', 'Too many! Count them!', 'Too few! Count them!', 'Not the same yet! Count them!',
         'Count the empty spots!', 'Count each hop!', 'Count what is left!', "Let's put some cubes on first!", 'Tap where you want Fip to go!')
     add("Let's go to Block Corner!", "Let's go to Snack Time!", 'You fixed every room!', 'You found a sticker!', 'It goes in your sticker book.', 'You are the Star of the Week!',
         'Finish a room to be the Star of the Week!', 'Hi there!', 'Finish Block Corner first!', 'Finish the one before first!', 'Block Corner.', 'Snack Time.', 'Pick a lesson!',
