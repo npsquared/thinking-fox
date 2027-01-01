@@ -17,7 +17,7 @@ sound. Nothing is sent anywhere and nobody signs up. Serves "parents trust it".
    its Ontario strand for the child's grade (for example "Grade 1 math, strand B Number: B2
    operations"); the expectation codes from the [math map](../../math-map.md) wait until checked.
 4. **Try this at home:** four off-screen ideas per room. Printables come later as their own feature.
-5. **Play-time limit:** off, 15, 20 or 30 minutes per day. When time is up, Ms. Marigold rings the
+5. **Play-time limit:** off, 15, 20 or 30 minutes per day. When time is up, Miss Toulouse rings the
    bell when the child tries to start the next lesson or open a door, says it's tidy-up time, and
    goes back to the title screen until tomorrow or a grown-up changes the limit.
 6. **Sound:** music, voice and effects on or off separately.

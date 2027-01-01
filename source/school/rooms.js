@@ -59,6 +59,5 @@ function roomThings(k) {
 // Percy and Ellie sit behind the tables and eat what Fip hands them
 function paintEater(g, who, x, y) {
   const munch = L && L.munch && L.munch.who === who && L.munch.t > 0;
-  if (who === 'ellie') paintElephant(g, x, y, { flip: true, solved: !!munch, mood: munch ? 'happy' : '' });
-  else { g.save(); g.translate(x, y - (munch && !calm ? Math.abs(Math.sin(clock * 12)) * 8 : 0)); g.scale(-1, 1); g.scale(1.25, 1.25); paintPal(g, 'piglet', 0); g.restore(); }
+  paintKid(g, who, x, y, { joy: munch, face: who === 'ellie' ? -1 : 1 });
 }

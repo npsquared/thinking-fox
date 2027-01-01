@@ -14,7 +14,9 @@ The whole game is one file, `index.html`, with the pictures, music and voice ins
 - Each room has 7 lessons of 5 puzzles. A wrong answer costs a heart and then counts along with the child.
 - Questions follow the child: the grade sets where a room starts, then right first answers make the numbers bigger and mistakes make them smaller.
 - Rewards are school things: up to 3 gold stars per lesson, a sticker hidden in a wiggly bag, coins for hats in Fip's cubby, a trophy per room, Star of the Week and the Counting Jar.
-- A storyteller reads every line aloud. The speaker button reads out any question.
+- A storyteller (Bella) reads every line aloud. The speaker button reads out any question.
+  The owner can switch storyteller on one device with `?storyteller=mix` (Heart and Bella mixed) or
+  `?storyteller=sarah` after the address; `?storyteller=bella` switches back.
 
 ## For grown-ups
 

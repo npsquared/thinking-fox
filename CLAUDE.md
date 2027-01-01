@@ -18,7 +18,7 @@ true to the code with the `game-docs` skill whenever a feature is designed, buil
 - Any merge to `main` goes live on GitHub Pages. Base every pull request on `main`.
 - Players never sign up. Progress stays in the browser under the save key `foxmetic`; keep
   that key so nobody loses progress.
-- Any new or changed spoken line needs a recording: school lines in `source/school/lines.py` and
-  `source/school/voices.json`, jungle lines in `source/voices.json` (see `source/voice/`).
+- Any new or changed spoken line needs a recording in all three storytellers: school lines are listed in
+  `source/school/lines.py` and packed into `source/school/voices.json` (Bella, inside the page), `voices/mix.json` and `voices/sarah.json`, jungle lines in `source/voices.json` (see `source/voice/`).
 - Top-down play only. No platformer jumping or block bumping.
 - Test touch on a phone held upright (480x590) and a landscape tablet (960x535).
