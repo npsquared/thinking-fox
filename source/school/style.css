@@ -2,8 +2,24 @@
 body { background: #5a3818; }
 .sub { margin: -1em 0 0; font: calc(var(--u) * 1)/1.2 var(--pix); color: #fff; paint-order: stroke fill; -webkit-text-stroke: 6px var(--ink); }
 #title { justify-content: center; gap: calc(var(--u) * 1.1); }
-#who button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px 12px; border: 0 solid; border-image: var(--f-paper) 6 fill / calc(var(--p) * 6); font-size: 15px; min-width: 76px; }
-#who button.on { border-image-source: var(--f-sun); }
+/* names: the player's card on the title, the name picker and who's playing */
+#me { flex-wrap: nowrap; }
+#mecard, #namelist button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 12px 12px; border: 0 solid; border-image: var(--f-paper) 6 fill / calc(var(--p) * 6); font: 13px/1.15 var(--pix); }
+#mecard { flex-direction: row; gap: 10px; border-image-source: var(--f-sun); text-align: left; }
+#mecard span, #namelist button span { display: block; } #mecard b, #namelist b { display: block; font: 400 1.3em/1.1 var(--pix); }
+#mecard #mename { display: flex; flex-direction: column; gap: 2px; }
+#mepic { width: 90px; height: 51px; }
+#rename svg { width: 60%; height: 60%; }
+#namelist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(640px, 86vw); }
+#namelist button { min-height: 120px; justify-content: center; }
+#namelist button canvas { width: min(120px, 100%); height: auto; aspect-ratio: 60 / 34; }
+#namelist button.on { border-image-source: var(--f-sun); animation: bob 1.3s ease-in-out infinite; }
+#namelist button.add { border-image-source: var(--f-sky); } #namelist button.add b { font-size: 40px; }
+#names.who #namelist { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+#reroll { display: inline-flex; align-items: center; gap: .45em; } #reroll svg { width: 1.3em; height: 1.3em; }
+#thatsme.off { filter: saturate(.35) brightness(.95); }
+@media (max-width: 520px) { #namelist { gap: 6px; width: 92vw; } #namelist button { padding: 6px 4px 10px; font-size: 11px; min-height: 104px; } }
+@media (orientation: landscape) and (max-height: 560px) { #namelist button { min-height: 0; padding: 4px 6px 8px; } #namelist button canvas { width: 96px; } #names .sheet { gap: 8px; padding-block: 10px 16px; } #mepic { width: 70px; height: 40px; } }
 .grown { position: absolute; right: calc(12px + var(--sr)); bottom: calc(12px + var(--sb)); display: flex; align-items: center; gap: 6px; padding: 8px 14px 12px; border: 0 solid; border-image: var(--f-stone) 6 fill / calc(var(--p) * 6); font-size: 15px; }
 .grown svg { width: 22px; height: 24px; }
 #kidbadge { margin-left: .4em; }
@@ -41,7 +57,7 @@ body { background: #5a3818; }
 .grownup h3 { margin: 0 0 6px; font: 700 18px/1.3 system-ui, sans-serif; }
 .grownup section, .grownup .kidrow { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px #0002; }
 .grownup .kidrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-.grownup .kidrow canvas { width: 40px; height: 40px; }
+.grownup .kidrow canvas { width: 70px; height: 40px; }
 .grownup .kidrow.on { outline: 3px solid #3faa3e; }
 .grownup button.pb { font: 600 15px/1 system-ui, sans-serif; padding: 9px 14px; border-radius: 9px; background: #e9e1d2; color: #2b2b2b; }
 .grownup button.pb.main { background: #2f8fe0; color: #fff; } .grownup button.pb.warn { background: #f4d6d2; color: #8a1f14; }

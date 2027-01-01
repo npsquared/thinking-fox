@@ -1,6 +1,6 @@
 <canvas id="game" role="img" aria-label="Thinking Fox at Maple Hollow School. Walk with the arrow keys, press space to use what is near, press R to hear the question."></canvas>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-heart"></symbol><symbol id="i-apple"></symbol><symbol id="i-berry"></symbol><symbol id="i-paw"></symbol><symbol id="i-basket"></symbol><symbol id="i-star"></symbol><symbol id="i-speak"></symbol><symbol id="i-back"></symbol><symbol id="i-skip"></symbol><symbol id="i-pause"></symbol><symbol id="i-note"></symbol><symbol id="i-mute"></symbol><symbol id="i-coin"></symbol><symbol id="i-lock"></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-heart"></symbol><symbol id="i-apple"></symbol><symbol id="i-berry"></symbol><symbol id="i-paw"></symbol><symbol id="i-basket"></symbol><symbol id="i-star"></symbol><symbol id="i-speak"></symbol><symbol id="i-back"></symbol><symbol id="i-skip"></symbol><symbol id="i-pause"></symbol><symbol id="i-note"></symbol><symbol id="i-mute"></symbol><symbol id="i-coin"></symbol><symbol id="i-lock"></symbol><symbol id="i-pencil"></symbol><symbol id="i-dice"></symbol></svg>
 
 <div id="hud" hidden>
   <div id="stats"><div id="hearts" role="img"></div><div id="purse"><svg><use href="#i-coin"/></svg><span id="coins">0</span><canvas id="kidbadge" aria-hidden="true"></canvas></div></div>
@@ -24,7 +24,7 @@
 <section class="over" id="title">
   <h1 aria-label="Thinking Fox"><canvas id="logo" aria-hidden="true"></canvas></h1>
   <p class="sub">Maple Hollow School</p>
-  <div id="who" class="row" hidden></div>
+  <div id="me" class="row"><button id="mecard"><canvas id="mepic" width="60" height="34" aria-hidden="true"></canvas><span id="mename"></span></button><button class="round" id="rename" aria-label="Change my name"><svg><use href="#i-pencil"/></svg></button></div>
   <div class="row"><button class="big" id="play">Play</button><button class="big sm" id="tell">Story</button></div>
   <button class="grown" id="grownups" aria-label="For grown-ups"><svg><use href="#i-apple"/></svg><span>Grown-ups</span></button>
 </section>
@@ -34,6 +34,13 @@
   <button class="round" id="skip" aria-label="Skip the story"><svg><use href="#i-skip"/></svg></button>
   <div id="page"><p id="told" aria-live="polite"></p>
     <div class="row"><button class="round" id="retell" aria-label="Read it aloud"><svg><use href="#i-speak"/></svg></button><div id="dots" aria-hidden="true"></div><button class="big" id="onward">Next</button></div>
+  </div>
+</section>
+
+<section class="over dim" id="names" hidden>
+  <div class="sheet"><div class="row head"><button class="round" id="namesback" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2 id="namestitle">Pick your name!</h2><button class="round" data-say="names" aria-label="Read it aloud"><svg><use href="#i-speak"/></svg></button></div>
+    <div id="namelist"></div>
+    <div class="row" id="namebuttons"><button class="big sm" id="reroll"><svg aria-hidden="true"><use href="#i-dice"/></svg>New names</button><button class="big" id="thatsme">That's me!</button></div>
   </div>
 </section>
 

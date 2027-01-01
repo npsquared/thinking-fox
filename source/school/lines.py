@@ -47,6 +47,11 @@ def lines():
     for a in range(1, 11):
         for b in range(1, 11): add(f'What is {a} plus {b}?')
     add(*[f'You have {n} stickers!' for n in range(15, 22)], *[f'The Counting Jar has {n} marbles.' for n in range(15, 22)])
+    # names: every word and animal pair from names.js (the number after it is its own clip), and the picker's lines
+    names = src('names.js'); grab = lambda v: re.findall(r"(\w+): (?:\['(\w+)'|'(\w+)')", re.search(v + r' = \{(.*?)\};', names)[1])
+    skip = re.findall(r"'(\w+ \w+)'", re.search(r'NAME_SKIP = \[(.*?)\]', names)[1])
+    add(*[f'{w} {b}' for a, w, _ in grab('NAME_WORDS') for k, _, b in grab('NAME_ANIMALS') if f'{a} {k}' not in skip])
+    add('Pick a name you like! Tap a picture to hear it.', 'Here are new names!', 'Tap a name first!', 'What a great name!', "Who's playing? Tap your picture.", 'New player!')
     return [x for x in dict.fromkeys(out) if x]
 
 WORDS = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()

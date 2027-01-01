@@ -15,7 +15,7 @@ walks to.
 | `source/school/rooms.js` | `DOORS`, `OPEN_NOW`, `ROOMS.hall`; `roomThings('hall')` lays out doors, posters, cubby, bench, trophy shelf, board |
 | `source/school/art.js` | `doorArt` (sign, padlock, glow), `paintJar` (the Counting Jar in the Classroom door) |
 | `source/school/game.js` | `things()` hallway taps, `opens()`, `nextRoom()`, `goHall()`, the camera in `frame()` |
-| `source/school/menus.js` | `openDoor()`, `showLessons()`, title screen and "who's playing" |
+| `source/school/menus.js` | `openDoor()`, `showLessons()`, title screen (Who's playing lives in `names.js`) |
 
 ## Data and config
 - **Config constants:** `OPEN_NOW` = the rooms open in M1; door x = `230 + i * 250`.
