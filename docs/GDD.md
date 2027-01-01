@@ -1,6 +1,6 @@
 # Thinking Fox — Game Design Document
 
-**Version:** 0.7 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.8 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 Thinking Fox is a cosy top-down pixel-art school adventure where children from kindergarten to
@@ -63,7 +63,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
 | Rewards | in progress | MVP | Gold stars, stickers, coins, trophies, dress-up; nothing to buy with real money | [design](features/rewards/design.md) |
 | Story pages | in progress | MVP | Prologue, a chapter per room and the 100th day finale, all voiced; the prologue and the Block Corner, Classroom and Snack Time chapters are in; characters speak in their own voices | — |
 | Classroom | in progress | MVP | Adding within 20 with number rods on the floor number line, seven lessons | [design](features/classroom/design.md) |
-| Printables | idea | MVP | Worksheets and certificates per room for parents to print | — |
+| Printables | in progress | MVP | A worksheet per room with numbers for the child's grade, and a certificate per finished room, printed from the parents' corner | [design](features/printables/design.md) |
 | Gym | idea | later | Tens and ones and skip counting with bins of ten balls | — |
 | School Store | idea | later | Pay with Canadian coins for party supplies and collectibles | — |
 | Art Room | idea | later | Grade 2 bonus: equal groups and fair sharing | — |
@@ -122,6 +122,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
   "Done" after counting; we'll watch for it in the first playtest.
 
 ## Change log
+**0.8 (2027-01-01):** printables in the parents' corner: a worksheet per room and a certificate per finished room.
 **0.7 (2027-01-01):** the Classroom chapter (holes in the number line, Mr. Bucky's rods, the glowing marble, Percy blames Mags); Percy's blame moves from Block Corner's end to the Classroom's; D-018 character voices.
 
 **0.6 (2027-01-01):** M2 begins: the Classroom (adding with number rods) is built and opens after Block Corner.

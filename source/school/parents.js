@@ -61,7 +61,7 @@ function drawParents() {
     <section><h3>Play time</h3><p class="small">When time is up, a bell rings and the game says it is tidy-up time. It counts per child, per day.</p>
       <div class="opts">${[0, 15, 20, 30].map((m) => opt('limit', m, m ? m + ' minutes a day' : 'No limit', save.limit === m)).join('')}</div></section>
     <section><h3>Sound</h3><div class="opts">${opt('sound', 'music', 'Music', save.sound.music)}${opt('sound', 'voice', 'Voice', save.sound.voice)}${opt('sound', 'sfx', 'Sound effects', save.sound.sfx)}</div></section>
-    <section><h3>Off-screen activities</h3><p class="small">Printable pages (counting cards, ten frames, a number line to 20) are coming with the next update.</p></section>
+    <section><h3>Print at home</h3><p class="small">A worksheet for each room, with numbers that fit ${esc(k.name || 'your child')}'s grade, and a certificate once a room is finished. They are made on this device; nothing is sent anywhere.</p>${printButtons()}</section>
     <section><h3>Privacy</h3><p class="small">There is no sign-up and no account. Names, stars and progress stay in this browser on this device and are never sent anywhere. The public site counts visits without cookies and sends nothing about play. Clearing this browser's site data removes all progress.</p></section>`;
   for (const row of b.querySelectorAll('.kidrow')) { const c = row.querySelector('canvas'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; pix(g, badgeCanvas(save.kids.find((q) => q.id === +row.dataset.k).badge), 16, 16); }
   for (const btn of b.querySelectorAll('.badges button')) { const g = btn.firstChild.getContext('2d'); g.imageSmoothingEnabled = false; pix(g, badgeCanvas(btn.dataset.v), 16, 16); }
@@ -71,6 +71,7 @@ function drawParents() {
 let resetAsk = 0;
 function parentsAct(e) {
   const btn = e.target.closest('button[data-act]'); if (!btn) return; const act = btn.dataset.act, v = btn.dataset.v, k = kid();
+  if (act === 'print') { openPrint(v); return; }
   if (act !== 'reset' && act !== 'remove') resetAsk = 0;
   if (act === 'use') save.kid = +btn.closest('.kidrow').dataset.k;
   else if (act === 'add' && save.kids.length < 4) { const c = newKid(save.next++); save.kids.push(c); save.kid = c.id; }

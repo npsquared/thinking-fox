@@ -269,6 +269,34 @@ body { background: #5a3818; }
 @media print { body { position: static; overflow: visible; } }
 #boxbody .grid span { display: flex; align-items: center; gap: 3px; } #boxbody .grid span svg, #boxbody p svg { width: 14px; height: 14px; }
 #boxbody .grid canvas { image-rendering: pixelated; }
+/* printables: a paper page shown over the parents' corner, and only that page goes to the printer */
+#printout { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #d9d2c4; padding: 10px; font: 400 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; user-select: text; -webkit-user-select: text; }
+#printout[hidden] { display: none; }
+.ptools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 19cm; margin: 0 auto 10px; } .ptools p { margin: 0; flex-basis: 100%; }
+#printout .page { background: #fff; max-width: 19cm; margin: 0 auto; padding: 1.2cm 1.2cm 1cm; box-sizing: border-box; box-shadow: 0 2px 8px #0003; }
+#printout img { image-rendering: pixelated; max-width: 100%; height: auto; vertical-align: bottom; }
+#printout h1 { font: 700 24px/1.2 system-ui, sans-serif; margin: 0 0 6px; } #printout h2 { font: 700 19px/1.2 system-ui, sans-serif; margin: 18px 0 4px; }
+.pbox { display: inline-block; width: 1.3cm; height: 1.1cm; border: 2px solid #222; border-radius: 6px; vertical-align: middle; background: #fff; }
+.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; text-align: center; } .pgrid > div { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sum { font: 600 22px/1.2 system-ui, sans-serif; margin: 6px 0; }
+.prow { break-inside: avoid; margin: 10px 0 14px; padding-bottom: 8px; border-bottom: 1px dashed #bbb; } .prow p { margin: 4px 0; }
+.prods { display: flex; } .prod { flex: none; display: inline-flex; width: calc(100% * var(--w) / var(--n)); height: .6cm; border: 2px solid #222; border-radius: 3px; box-sizing: border-box; color: #fff; font: 700 13px/1 system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .prods .prod:first-child { margin-left: calc(50% / var(--n)); }
+.prod i { flex: 1; border-right: 1px solid #0004; display: flex; align-items: center; justify-content: flex-end; padding-right: 2px; font-style: normal; } .prod i:last-child { border-right: 0; }
+.pline { display: flex; position: relative; margin-top: 8px; } .pline::before { content: ''; position: absolute; top: 0; left: calc(50% / var(--n)); right: calc(50% / var(--n)); border-top: 2px solid #222; }
+.pline span { flex: 1 1 0; min-width: 0; text-align: center; font-size: 12px; padding-top: 10px; position: relative; } .pline span::before { content: ''; position: absolute; left: 50%; top: -6px; height: 12px; border-left: 2px solid #222; }
+.pcut { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; } .pcut { --n: 11; } .pcut .prod { height: .9cm; border-style: dashed; color: #222; }
+.psnacks { display: flex; flex-wrap: wrap; gap: 6px; max-width: 14cm; }
+.pfoot { margin-top: 16px; font-size: 12px; color: #666; }
+.cert { border: 6px double #c9975b; padding: 1cm; text-align: center; } .cert .school { letter-spacing: .12em; text-transform: uppercase; color: #8a5a2a; margin: 0; }
+.cert h1 { font-size: 40px !important; margin: 6px 0 10px !important; color: #b0781a; } .cert h2 { font-size: 34px !important; margin: 4px 0 !important; border-bottom: 2px solid #222; display: inline-block; padding: 0 .5cm; }
+.cert h3 { font: 700 24px/1.2 system-ui, sans-serif; margin: 4px 0 12px; } .cert .sign { display: flex; justify-content: space-between; margin-top: 1.2cm; gap: 1cm; } .cert .sign span { flex: 1; border-top: 1.5px solid #222; padding-top: 4px; font-size: 14px; }
+@media (max-width: 560px) { #printout .page { padding: .6cm .5cm; } .pgrid { grid-template-columns: repeat(2, 1fr); } .pline span { font-size: 10px; } .cert { padding: .5cm; } .cert h1 { font-size: 30px !important; } .cert h2 { font-size: 26px !important; } }
+@media print {
+  @page { size: auto; margin: 1cm; }
+  body.printing > *:not(#printout) { display: none !important; }
+  body.printing #printout { position: static; overflow: visible; background: #fff; padding: 0; } body.printing .ptools { display: none; }
+  body.printing #printout .page { box-shadow: none; padding: 0; max-width: none; }
+}
 </style>
 </head>
 <body>
@@ -1975,7 +2003,7 @@ function drawParents() {
     <section><h3>Play time</h3><p class="small">When time is up, a bell rings and the game says it is tidy-up time. It counts per child, per day.</p>
       <div class="opts">${[0, 15, 20, 30].map((m) => opt('limit', m, m ? m + ' minutes a day' : 'No limit', save.limit === m)).join('')}</div></section>
     <section><h3>Sound</h3><div class="opts">${opt('sound', 'music', 'Music', save.sound.music)}${opt('sound', 'voice', 'Voice', save.sound.voice)}${opt('sound', 'sfx', 'Sound effects', save.sound.sfx)}</div></section>
-    <section><h3>Off-screen activities</h3><p class="small">Printable pages (counting cards, ten frames, a number line to 20) are coming with the next update.</p></section>
+    <section><h3>Print at home</h3><p class="small">A worksheet for each room, with numbers that fit ${esc(k.name || 'your child')}'s grade, and a certificate once a room is finished. They are made on this device; nothing is sent anywhere.</p>${printButtons()}</section>
     <section><h3>Privacy</h3><p class="small">There is no sign-up and no account. Names, stars and progress stay in this browser on this device and are never sent anywhere. The public site counts visits without cookies and sends nothing about play. Clearing this browser's site data removes all progress.</p></section>`;
   for (const row of b.querySelectorAll('.kidrow')) { const c = row.querySelector('canvas'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; pix(g, badgeCanvas(save.kids.find((q) => q.id === +row.dataset.k).badge), 16, 16); }
   for (const btn of b.querySelectorAll('.badges button')) { const g = btn.firstChild.getContext('2d'); g.imageSmoothingEnabled = false; pix(g, badgeCanvas(btn.dataset.v), 16, 16); }
@@ -1985,6 +2013,7 @@ function drawParents() {
 let resetAsk = 0;
 function parentsAct(e) {
   const btn = e.target.closest('button[data-act]'); if (!btn) return; const act = btn.dataset.act, v = btn.dataset.v, k = kid();
+  if (act === 'print') { openPrint(v); return; }
   if (act !== 'reset' && act !== 'remove') resetAsk = 0;
   if (act === 'use') save.kid = +btn.closest('.kidrow').dataset.k;
   else if (act === 'add' && save.kids.length < 4) { const c = newKid(save.next++); save.kids.push(c); save.kid = c.id; }
@@ -2000,6 +2029,73 @@ function parentsAct(e) {
   }
   store(); drawParents();
 }
+// ---------- printables: a worksheet and a certificate for each room, made on this device and printed from the parents' corner ----------
+// Nothing leaves the browser: the page is drawn here and handed to the browser's own print window.
+const sheet = document.createElement('section'); sheet.id = 'printout'; sheet.hidden = true;
+sheet.innerHTML = '<div class="ptools"><button class="big sm" id="printgo">Print</button><button class="big sm" id="printnew">New numbers</button><button class="big sm" id="printback">Back</button><p class="small" id="printtip"></p></div><div class="page" id="printpage"></div>';
+document.body.appendChild(sheet);
+let printing = '';
+const picture = (c, k = 3, alt = '') => `<img src="${c.toDataURL()}" width="${c.width * k}" height="${c.height * k}" alt="${alt}">`;
+const topFor = () => ({ K: 10, 1: 15, 2: 20 })[kid().grade] || 10;
+const kidName = () => kid().name || 'Player ' + kid().id;
+function towerPic(n) { // a tower of cubes, in two columns past 10
+  const cols = n > 10 ? 2 : 1, c = document.createElement('canvas'); c.width = cols * 14; c.height = 9 * Math.min(n, 10) + 4; const g = c.getContext('2d');
+  for (let i = 0; i < n; i++) { const col = i >= 10 ? 1 : 0, j = i % 10; g.drawImage(keep('pcube' + (i % 4), () => cubeArt(i % 4)), col * 14 + 1, c.height - 12 - j * 9); }
+  return c;
+}
+function framePic(k) { // a ten frame with k counters
+  const s = new Art(62, 26); s.part(s.rr(0, 0, 61, 25, 1), '#ffffff', null, null, INK);
+  for (let i = 0; i < 10; i++) { const x = 1 + (i % 5) * 12, y = 1 + Math.floor(i / 5) * 12; s.part(s.rect(x, y, x + 11, y + 11), '#ffffff', null, null, '#8b98a8'); if (i < k) s.part(s.ell(x + 2, y + 2, x + 9, y + 9), ...CUBE[1], INK); }
+  return s.done(31, 25);
+}
+const snackPic = (k) => keep('sn' + k, SNACK[k]);
+const rodStrip = (n, fillIt = true) => `<span class="prod" style="--w:${n};${fillIt ? `background:${ROD_INK[n][0]}` : ''}">${Array.from({ length: n }, (_, i) => `<i>${i === n - 1 ? n : ''}</i>`).join('')}</span>`;
+const numberLine = (to) => `<div class="pline" style="--n:${to + 1}">${Array.from({ length: to + 1 }, (_, i) => `<span>${i}</span>`).join('')}</div>`;
+const answerBox = '<span class="pbox"></span>';
+
+const SHEETS = {
+  corner: () => {
+    const top = topFor(), ns = shuffle(Array.from({ length: top }, (_, i) => i + 1)).slice(0, 6), ks = [rnd(2, 8), rnd(2, 8), rnd(2, 8)];
+    return `<h1>Block Corner: count the cubes</h1><p>Count the cubes in each tower. Write the number in the box.</p>
+      <div class="pgrid">${ns.map((n) => `<div>${picture(towerPic(n), 4, n + ' cubes')}${answerBox}</div>`).join('')}</div>
+      <h2>Fill the frame</h2><p>How many more make 10?</p>
+      <div class="pgrid three">${ks.map((k) => `<div>${picture(framePic(k), 3, k + ' counters')}<p class="sum">${k} + ${answerBox} = 10</p></div>`).join('')}</div>`;
+  },
+  class: () => {
+    const top = Math.min(topFor(), 20), sums = Array.from({ length: 4 }, () => { const c = rnd(3, top), a = rnd(Math.max(1, c - 10), Math.min(10, c - 1)); return [a, c - a]; });
+    return `<h1>Classroom: join the rods</h1><p>Each rod is as long as its number. Where do the two rods end? Write the answer.</p>
+      ${sums.map(([a, b]) => `<div class="prow"><div class="prods" style="--n:${top + 1}">${rodStrip(a)}${rodStrip(b)}</div>${numberLine(top)}<p class="sum">${a} + ${b} = ${answerBox}</p></div>`).join('')}
+      <h2>Make your own rods</h2><p>Colour each rod, then cut them out. Can you find two rods that, laid end to end, are as long as the 10 rod?</p>
+      <div class="pcut">${Array.from({ length: 10 }, (_, i) => rodStrip(i + 1, false)).join('')}</div>`;
+  },
+  lunch: () => {
+    const top = topFor(), qs = Array.from({ length: 4 }, () => { const m = rnd(4, Math.min(top, 12)), k = rnd(1, Math.min(5, m - 1)); return [m, k, pick(['grape', 'cracker', 'orange'])]; }), m2 = rnd(8, top), k2 = rnd(2, Math.min(6, m2));
+    return `<h1>Snack Time: cross out and count</h1><p>Cross out the snacks that were eaten. How many are left?</p>
+      ${qs.map(([m, k, s]) => `<div class="prow"><div class="psnacks">${Array.from({ length: m }, () => picture(snackPic(s), 2, s)).join('')}</div><p>There were ${m}. ${k} ${k === 1 ? 'was' : 'were'} eaten.</p><p class="sum">${m} \u2212 ${k} = ${answerBox}</p></div>`).join('')}
+      <h2>Hop back</h2><p>Start on ${m2}. Hop back ${k2}. Where do you land? ${answerBox}</p>${numberLine(Math.max(top, m2))}`;
+  },
+};
+function certificate(r) {
+  const k = kid(), stars = LESSONS[r].reduce((s, l) => s + (k.done[l.id] || 0), 0), date = new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+  return `<div class="cert"><p class="school">Maple Hollow School</p><h1>Certificate</h1><p>This is to say that</p><h2>${esc(kidName())}</h2>
+    <p>fixed ${esc(ROOM_NAMES[r])} and won the</p><h3>${esc(TROPHY[r])} trophy!</h3>${picture(keep('cup' + r, () => trophyArt(r)), 6, 'trophy')}
+    <p>${'\u2605'.repeat(stars)} ${stars} of ${LESSONS[r].length * 3} gold stars</p><div class="sign"><span>Miss Toulouse, teacher</span><span>${date}</span></div></div>`;
+}
+function openPrint(what) {
+  printing = what; const [kind, r] = what.split(':');
+  $('printpage').innerHTML = kind === 'cert' ? certificate(r) : SHEETS[r]() + `<p class="pfoot">${esc(kidName())} · Thinking Fox, Maple Hollow School</p>`;
+  $('printnew').hidden = kind === 'cert'; $('printtip').textContent = kind === 'cert' ? '' : 'Numbers fit your child\'s grade. "New numbers" makes a fresh sheet.';
+  sheet.hidden = false; sheet.scrollTop = 0; document.body.classList.add('printing');
+}
+const onTap = (id, fn) => $(id).addEventListener('click', fn);
+onTap('printgo', () => { try { window.print(); } catch { $('printtip').textContent = 'This browser cannot print from here. Open the game in its own tab to print.'; } });
+onTap('printnew', () => openPrint(printing));
+onTap('printback', () => { sheet.hidden = true; printing = ''; document.body.classList.remove('printing'); });
+// the parents' corner lists them
+const printButtons = () => OPEN_NOW.map((r) => {
+  const name = ROOM_NAMES[r].replace(/^the /, ''), won = roomDone(r);
+  return `<div class="opts"><button class="pb" data-act="print" data-v="sheet:${r}">${name} worksheet</button><button class="pb" data-act="print" data-v="cert:${r}" ${won ? '' : 'disabled'}>${name} certificate${won ? '' : ' (finish the room first)'}</button></div>`;
+}).join('');
 // ---------- the story: the 100th Day Mystery ----------
 // Every text line is recorded; | splits a line into the parts the storyteller says.
 // A part that starts with @name is said by that character, in their own voice; the rest is the storyteller.
