@@ -24,6 +24,15 @@ const kid = () => save.kids.find((k) => k.id === save.kid) || save.kids[0];
 for (const k of save.kids) for (const [f, v] of Object.entries(newKid(k.id))) k[f] ??= v; // profiles saved by an older version get the new fields
 store();
 
+GAP = [.12, .02]; // the school's recordings keep their own soft breath at the end
+// The storyteller is Bella. Only the game's owner switches it, with a secret address such as ?storyteller=sarah, remembered on this device.
+// The other storytellers are separate files next to the game, fetched only when chosen; if one cannot load, Bella keeps telling.
+const TELLERS = ['bella', 'mix', 'sarah'];
+{ const ask = new URLSearchParams(location.search).get('storyteller');
+  if (TELLERS.includes(ask)) { save.teller = ask; store(); history.replaceState(null, '', location.pathname + location.hash); }
+  if (TELLERS.includes(save.teller) && save.teller !== 'bella')
+    fetch(`voices/${save.teller}.json`).then((r) => r.ok ? r.json() : null).then((v) => { if (v) { Object.assign(CLIPS, v); ready.clear(); } }).catch(() => { /* Bella keeps telling */ });
+}
 // The grown-ups can turn the music, the voice and the sound effects off one by one.
 { const say0 = say, tone0 = tone, music0 = music;
   say = (text) => { if (!save.sound.voice) { hush(); return Promise.resolve(); } return say0(text); };

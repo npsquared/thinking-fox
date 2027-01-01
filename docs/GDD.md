@@ -1,6 +1,6 @@
 # Thinking Fox — Game Design Document
 
-**Version:** 0.3 · **Updated:** 2026-12-31 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.4 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 Thinking Fox is a cosy top-down pixel-art school adventure where children from kindergarten to
@@ -85,7 +85,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
 - **Art:** cosy 16-bit pixel art drawn in code, warm classroom colours, chunky readable objects. Every
   number object shows its count at a glance (cubes in fives, rods with segments).
 - **Audio:** the calm, playful score (felt piano, glockenspiel, soft clarinet), a cheerful woman's
-  storyteller voice, gentle sound effects; a wrong answer sounds soft, never a buzzer.
+  storyteller voice (Bella, recorded at her natural pitch, each sentence whole), gentle sound effects; a wrong answer sounds soft, never a buzzer.
 - **Feel:** a right answer gets a cheer, a sparkle and the helper's thanks; a wrong one a kind
   "Let's look again" and a picture hint.
 - **Accessibility:** every line is spoken, reduced motion is respected, nothing depends on colour alone.
@@ -108,16 +108,21 @@ walk into a room → meet a helper with a problem → build the answer with cube
 | D-012 | 2026-12-31 | First test: Block Corner, Snack Time, school map and parents' corner together | one of them alone | owner's call | M1 |
 | D-013 | 2026-12-31 | The school is its own page, `school/index.html`, sharing the pixel kit, voice player and music with the jungle game; its voice lines live in `source/school/voices.json` | rebuild the jungle page in place | the jungle game stays live and unchanged while the school is tested | M1, M2 |
 | D-014 | 2026-12-31 | The school replaces the jungle game on the live site now, at the end of M1; Jungle Islands stays reachable at `/jungle/` | wait for M2 and the Classroom | owner's call after the M1 preview | D-011, M2 |
+| D-015 | 2027-01-01 | The teacher is Miss Toulouse (was Ms. Marigold) | keep the first name | owner's call; the storyteller read "Ms." as "M S" | story pages |
+| D-016 | 2027-01-01 | The classmates are drawn as kids of Fip's size, standing on two feet in school clothes; Ellie is only a little taller | the jungle friends scaled up | owner: they looked like Fip's pets, and Ellie was huge | all scenes |
+| D-017 | 2027-01-01 | Storyteller Bella is built in; the Heart and Bella mix and Sarah are kept as options only the owner switches, with `?storyteller=mix` or `?storyteller=sarah` (`bella` switches back), remembered on that device; the other two are separate files, `voices/mix.json` and `voices/sarah.json`, fetched only when chosen | all three inside the page | owner ranked Bella, the mix, then Sarah; three voices inside would triple the page size | voice |
 
 ## Open questions
 - **Assumptions to confirm:** every name in the story doc; the reward numbers in
   [rewards](features/rewards/design.md); the grown-up check in [parents' corner](features/parents-corner/design.md);
   ages 4 to 7 for "kindergarten to grade 2" (Ontario kindergarten starts at 4).
-- **Risks:** one file may get too big once the new story's voice lines are in (the voice is already
-  about 4 MB); we'll measure load time on a phone in M1. Kindergarten children may not grasp
+- **Risks:** one file may get too big once the new story's voice lines are in (Bella's whole-sentence
+  recordings are about 12 MB); we'll measure load time on a phone in M1. Kindergarten children may not grasp
   "Done" after counting; we'll watch for it in the first playtest.
 
 ## Change log
+**0.4 (2027-01-01):** D-015 to D-017 after the owner's first play: teacher renamed, classmates resized, new storyteller.
+
 **0.3 (2026-12-31):** the school is the main page; D-014 added.
 
 **0.2 (2026-12-31):** M1 built on a preview page: school map, Block Corner, Snack Time, parents'

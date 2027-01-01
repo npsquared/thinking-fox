@@ -96,7 +96,7 @@ function boardArt(star) { const s = new Art(60, 44); s.part(s.rr(1, 1, 58, 42, 2
 
 // ---------- the new friends ----------
 const SPOTS = ['#e8a43a', '#ffd27a', '#b07020'];
-function giraffeArt(step, wave) { // Ms. Marigold, tall and kind, with a cardigan
+function giraffeArt(step, wave) { // Miss Toulouse, tall and kind, with a cardigan
   const s = new Art(48, 112, 0, 0), f = step ? 1 : 0;
   for (const [x, d] of [[15, f], [26, -f]]) s.part(s.rr(x, 88 + d, x + 6, 110, 2), ...SPOTS, INK);
   s.part(s.rr(10, 58, 36, 94, 6), '#7a5ad8', '#a88cf0', '#4f2f92', INK, 2); s.part(s.rect(21, 60, 25, 92), '#ffffff'); for (const y of [66, 74, 82]) s.dot(GOLD[2], [23, y]);

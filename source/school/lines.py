@@ -1,20 +1,27 @@
 """Every line the storyteller says at Maple Hollow School. Keys must match the text the game passes to say().
-Record: python3 lines.py record CLIPS SHARD SHARDS (in a folder with m/model.onnx and m/voices.npz); pack: python3 lines.py pack CLIPS"""
-import os, re, sys, types, runpy, json, base64, zlib
+A story page, or any text made of sentences split by |, is recorded whole, so it reads naturally.
+Record: python3 lines.py record bella|mix|sarah CLIPS SHARD SHARDS (in a folder with m/model.onnx and m/voices.npz)
+Pack: python3 lines.py pack CLIPS [voices.json | ../../voices/mix.json | ../../voices/sarah.json]  (Bella is built into the page; the others sit beside it)"""
+import os, re, sys, json, base64, zlib, subprocess
 here = os.path.dirname(os.path.abspath(__file__))
 src = lambda n: open(os.path.join(here, n), encoding='utf-8').read()
+# The storytellers (Kokoro v1.0, Apache 2.0, natural pitch). Bella is built into the game; the others load when chosen.
+STORYTELLERS = {'bella': (['af_bella'], 1.0), 'mix': (['af_heart', 'af_bella'], 1.0), 'sarah': (['af_sarah'], .95)}
+KBPS = '48k'
 
 def lines():
     out = []; add = lambda *a: out.extend(a)
-    for q, text in re.findall(r"text: (['\"])(.*?)\1 }", src('story.js')): add(*text.split('|'))
+    for q, text in re.findall(r"text: (['\"])(.*?)\1 }", src('story.js')): add(text.replace('|', ' '))
     for name, about in re.findall(r"name: '([^']*)', about: '([^']*)'", src('lessons.js')): add(name + '.', about + '.')
     N = range(0, 21)
     for i in N:
         add(f'{i}', f'{i}!', f'Build a tower of {i}.', f'Build {i}.', f'This tower has {i}.', f'Make it {i}.', f'This plate needs {i}.', f'There were {i}.', f'Ellie ate {i}.',
-            f'Now there are {i}.', f'You are on {i}.', f'Hop back {i}.', f'plus {i}', f'makes {i}!', f'So {i}', f'take away {i}', f'and {i}.', f'{i} is more.', f'This tower needs {i}.', f'Make both towers {i}.')
+            f'Now there are {i}.', f'You are on {i}.', f'Hop back {i}.', f'{i} and {i}.', f'{i} is more.', f'{i} plus {10 - i} makes 10!' if i <= 10 else '', f'This tower needs {i}.', f'Make both towers {i}.')
     add('Ring the bell when you are done.', 'Here is a tower of 10.', 'How many dots did you see?', 'Build that many.', 'Tap the card to look again.', 'Look quickly!', 'Count on!',
         'Which tower has more?', 'Tap it!', 'Make them the same!', 'Add cubes to the small tower.', 'How many more make 10?', 'Tap the right card.', 'Give the extras to Percy!',
-        'How many are left?', 'Hop to the answer!', 'How many were eaten?', 'Where do you land?', 'makes what?')
+        'How many are left?', 'Hop to the answer!', 'How many were eaten?', 'Where do you land?')
+    for c in range(2, 21):
+        for a in range(1, c): add(f'{a} plus {c - a} makes {c}!', f'So {c} take away {a} makes what?')
     add('Yes!', 'Great counting!', 'Super!', "That's right!", 'You did it!', 'Count both towers!', 'Too many! Count them!', 'Too few! Count them!', 'Not the same yet! Count them!',
         'Count the empty spots!', 'Count each hop!', 'Count what is left!', "Let's put some cubes on first!", 'Tap where you want Fip to go!')
     add("Let's go to Block Corner!", "Let's go to Snack Time!", 'You fixed every room!', 'You found a sticker!', 'It goes in your sticker book.', 'You are the Star of the Week!',
@@ -26,16 +33,33 @@ def lines():
         'The Counting Jar has 1 marble.', *[f'The Counting Jar has {n} marbles.' for n in range(0, 15) if n != 1], 'Ding, ding! Tidy-up time.', 'See you next time!')
     return [x for x in dict.fromkeys(out) if x]
 
+WORDS = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
+def number(n):
+    n = int(n); T = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
+    if n < 20: return WORDS[n]
+    if n < 100: return T[n // 10 - 2] + ('-' + WORDS[n % 10] if n % 10 else '')
+    return WORDS[n // 100] + ' hundred' + (' and ' + number(n % 100) if n % 100 else '')
+def spoken(t):
+    t = re.sub(r'\d+', lambda m: number(m[0]), t)
+    return t[0].upper() + t[1:] + ('' if t[-1] in '.!?' else '.')
+def soft(x):  # keep the natural breath at each end, then fade gently
+    e = np.sqrt(np.convolve(x ** 2, np.ones(240) / 240, 'same')); on = np.where(e > .004)[0]
+    x = x[max(0, on[0] - 720):min(len(x), on[-1] + 4800)].copy(); x[:240] *= np.linspace(0, 1, 240); x[-2400:] *= np.linspace(1, 0, 2400) ** 2; return x
+def record(who, out, i, n):
+    global np; import numpy as np, onnxruntime as rt; from kokoro_onnx import Kokoro
+    o = rt.SessionOptions(); o.intra_op_num_threads = 1
+    k = Kokoro.from_session(rt.InferenceSession('m/model.onnx', o, providers=['CPUExecutionProvider']), 'm/voices.npz'); os.makedirs(out, exist_ok=True)
+    names, speed = STORYTELLERS[who]; v = np.load('m/voices.npz'); voice = sum(v[n] for n in names).astype(np.float32) / len(names) if len(names) > 1 else names[0]
+    for t in lines()[i::n]:
+        f = f'{out}/{zlib.crc32(t.encode()):08x}.mp3'
+        if os.path.exists(f): continue
+        x = soft(np.squeeze(k.create(spoken(t), voice=voice, speed=speed, lang='en-us')[0])); x = np.clip(x * (.16 / np.sqrt((x[np.abs(x) > .02] ** 2).mean())), -.98, .98)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '24000', '-ac', '1', '-i', '-', '-b:a', KBPS, f], input=x.astype(np.float32).tobytes(), check=True)
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
-    if cmd == 'record':  # reuse the game's recorder with this list
-        sys.modules['lines'] = types.SimpleNamespace(lines=lines); sys.argv = ['record.py', *sys.argv[2:]]
-        path = os.path.join(here, '..', 'voice', 'record.py'); code = open(path).read()
-        words = "ONES = [say(i) for i in range(201)]\n"  # prices and the jar go past twenty
-        say = "def say(n):\n    o = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); t = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()\n    if n < 20: return o[n]\n    if n < 100: return t[n // 10 - 2] + ('-' + o[n % 10] if n % 10 else '')\n    return o[n // 100] + ' hundred' + (' and ' + say(n % 100) if n % 100 else '')\n"
-        code = re.sub(r"^ONES = .*$", lambda m: say + words, code, flags=re.M)
-        exec(compile(code, path, 'exec'), {'__name__': '__main__', '__file__': path})
+    if cmd == 'record': record(sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))
     elif cmd == 'pack':
         read = lambda t: open(f'{sys.argv[2]}/{zlib.crc32(t.encode()):08x}.mp3', 'rb').read()
-        json.dump({t: base64.b64encode(read(t)).decode() for t in lines()}, open(os.path.join(here, 'voices.json'), 'w'), separators=(',', ':'))
-    else: l = lines(); print(len(l))
+        json.dump({t: base64.b64encode(read(t)).decode() for t in lines()}, open(os.path.join(here, sys.argv[3] if len(sys.argv) > 3 else 'voices.json'), 'w'), separators=(',', ':'))
+    else: l = lines(); print(len(l), sum(map(len, l)))

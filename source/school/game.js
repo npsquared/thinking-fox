@@ -113,7 +113,7 @@ function ring() {
 }
 function eatOne() {
   const p = p0(); if (!p || p.done || p.have <= 0) return sfx.bonk(); p.have--; L.munch = { who: 'percy', t: .7 }; sfx.chomp(); calmCard();
-  const t = p.tb; fly.push({ k: 'snack', s: p.snack, x0: t.x, y0: t.y - 60, x1: t.x - 10, y1: t.y - 150, t: 0, d: .35 }); say(String(p.m - p.have));
+  const t = p.tb; fly.push({ k: 'snack', s: p.snack, x0: t.x, y0: t.y - 60, x1: t.x - 10, y1: t.y - 115, t: 0, d: .35 }); say(String(p.m - p.have));
 }
 function giveBack() { const p = p0(); if (!p || p.done || p.kind !== 'eat' || p.have >= p.m) return sfx.bonk(); p.have++; sfx.back(); calmCard(); say(String(p.m - p.have)); }
 function answer(v) {
@@ -133,8 +133,8 @@ function solve(p) {
 function solvedWords(p) {
   switch (p.kind) {
     case 'build': case 'peek': case 'teen': case 'on': return `${p.n}!`;
-    case 'more': return `${p.a}|and ${p.a}.`;
-    case 'frame': return `${p.k}|plus ${p.ans}|makes 10!`;
+    case 'more': return `${p.a} and ${p.a}.`;
+    case 'frame': return `${p.k} plus ${p.ans} makes 10!`;
     case 'eat': return `${p.n}!`;
     default: return `${p.ans}!`;
   }
@@ -263,7 +263,7 @@ function tick(dt) {
   if (mode !== 'play' && mode !== 'hall') return;
   const p = p0();
   if (p && p.kind === 'peek' && p.peek > 0 && (p.peek -= dt) <= 0) { if (!p.shown) { p.shown = true; showCard(); say(askOf(p)); } }
-  if (p && p.kind === 'left' && p.eaten < p.k && (p.eating -= dt) <= 0) { p.eaten++; p.eating = .55; L.munch = { who: 'ellie', t: .5 }; sfx.chomp(); const t = p.tb; fly.push({ k: 'snack', s: p.snack, x0: t.x, y0: t.y - 60, x1: t.x + 20, y1: t.y - 190, t: 0, d: .35 }); }
+  if (p && p.kind === 'left' && p.eaten < p.k && (p.eating -= dt) <= 0) { p.eaten++; p.eating = .55; L.munch = { who: 'ellie', t: .5 }; sfx.chomp(); const t = p.tb; fly.push({ k: 'snack', s: p.snack, x0: t.x, y0: t.y - 60, x1: t.x + 20, y1: t.y - 110, t: 0, d: .35 }); }
   P.hurt = Math.max(0, P.hurt - dt); P.stuck = Math.max(0, P.stuck - dt);
   let wx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), wy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
   if (wx || wy) goal = null; else [wx, wy] = guide(dt); if (mode !== 'play' && mode !== 'hall') return;

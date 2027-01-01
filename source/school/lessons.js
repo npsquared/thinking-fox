@@ -83,7 +83,7 @@ function askOf(p) { // the words of the read-aloud button; each part is one reco
     case 'left': return `There were ${p.m}.|Ellie ate ${p.k}.|How many are left?|Hop to the answer!`;
     case 'gone': return `There were ${p.m}.|Now there are ${p.n}.|How many were eaten?|Hop to the answer!`;
     case 'hop': return `You are on ${p.m}.|Hop back ${p.k}.|Where do you land?`;
-    case 'facts': return `${p.a}|plus ${p.b}|makes ${p.c}!|So ${p.c}|take away ${p.a}|makes what?`;
+    case 'facts': return `${p.a} plus ${p.b} makes ${p.c}!|So ${p.c} take away ${p.a} makes what?`;
   }
 }
 // When a lesson starts, the storyteller says what it is about
