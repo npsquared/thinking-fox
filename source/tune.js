@@ -1,7 +1,7 @@
 // ---------- music: a gentle little garden band ----------
 // Felt piano, glockenspiel, a soft clarinet, plucked bass and brushes, made in code once,
-// then played note by note from the score below. Slow and warm, with a little swing.
-const STEP = 60 / 92 / 2; // one eighth note
+// then played note by note from the score below. Warm and easy-going, with a little swing and bounce.
+const STEP = 60 / 104 / 2; // one eighth note
 const KEYS_OF = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const pitch = (n) => 12 * (+n[n.length - 1] + 1) + KEYS_OF[n[0]] + (n[1] === 'b' ? -1 : n[1] === '#' ? 1 : 0);
 // Each chord: the piano's four notes, low to high, and the bass note.
@@ -39,10 +39,10 @@ function score(step, soft) {
   if (bar === 7 && s === 6 && !part.breath) { const to = CHORDS[PARTS[FORM[(Math.floor(step / 64) + 1) % FORM.length][0]].chords[0][0]][1]; out.push(['bass', to - 2, late, .28, 0], ['bass', to - 1, 1.1, .28, 0]); } // a little walk into the next part
   if (bar === 0 && s === 0 && step) out.push(['glock', 89, 0, .1, .4]); // a twinkle as each part starts
   if (soft || part.breath) return out;
-  if (s === 0) out.push(['kick', 0, 0, .2, 0]);
+  if (s === 0 || s === 4) out.push(['kick', 0, 0, s ? .12 : .2, 0]); // a soft heartbeat on the beat
   if (s === 2 || s === 6) out.push(['brush', 0, 0, .2, .2]);
   if (s === 3 || s === 7) out.push(['brush', 0, late, .07, .25]);
-  if (s === 2 || s === 6) [...notes].reverse().forEach((m, i) => out.push(['uke', m + 12, i * .03, .07, .3]));
+  if (s === 2 || s === 6) [...notes].reverse().forEach((m, i) => out.push(['uke', m + 12, i * .03, .085, .3]));
   return out;
 }
 // name: [length in seconds, the note it is tuned to, one sample at time t]
