@@ -55,3 +55,31 @@ body { background: #5a3818; }
 @media print { body { position: static; overflow: visible; } }
 #boxbody .grid span { display: flex; align-items: center; gap: 3px; } #boxbody .grid span svg, #boxbody p svg { width: 14px; height: 14px; }
 #boxbody .grid canvas { image-rendering: pixelated; }
+/* printables: a paper page shown over the parents' corner, and only that page goes to the printer */
+#printout { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #d9d2c4; padding: 10px; font: 400 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; user-select: text; -webkit-user-select: text; }
+#printout[hidden] { display: none; }
+.ptools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 19cm; margin: 0 auto 10px; } .ptools p { margin: 0; flex-basis: 100%; }
+#printout .page { background: #fff; max-width: 19cm; margin: 0 auto; padding: 1.2cm 1.2cm 1cm; box-sizing: border-box; box-shadow: 0 2px 8px #0003; }
+#printout img { image-rendering: pixelated; max-width: 100%; height: auto; vertical-align: bottom; }
+#printout h1 { font: 700 24px/1.2 system-ui, sans-serif; margin: 0 0 6px; } #printout h2 { font: 700 19px/1.2 system-ui, sans-serif; margin: 18px 0 4px; }
+.pbox { display: inline-block; width: 1.3cm; height: 1.1cm; border: 2px solid #222; border-radius: 6px; vertical-align: middle; background: #fff; }
+.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; text-align: center; } .pgrid > div { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sum { font: 600 22px/1.2 system-ui, sans-serif; margin: 6px 0; }
+.prow { break-inside: avoid; margin: 10px 0 14px; padding-bottom: 8px; border-bottom: 1px dashed #bbb; } .prow p { margin: 4px 0; }
+.prods { display: flex; } .prod { flex: none; display: inline-flex; width: calc(100% * var(--w) / var(--n)); height: .6cm; border: 2px solid #222; border-radius: 3px; box-sizing: border-box; color: #fff; font: 700 13px/1 system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .prods .prod:first-child { margin-left: calc(50% / var(--n)); }
+.prod i { flex: 1; border-right: 1px solid #0004; display: flex; align-items: center; justify-content: flex-end; padding-right: 2px; font-style: normal; } .prod i:last-child { border-right: 0; }
+.pline { display: flex; position: relative; margin-top: 8px; } .pline::before { content: ''; position: absolute; top: 0; left: calc(50% / var(--n)); right: calc(50% / var(--n)); border-top: 2px solid #222; }
+.pline span { flex: 1 1 0; min-width: 0; text-align: center; font-size: 12px; padding-top: 10px; position: relative; } .pline span::before { content: ''; position: absolute; left: 50%; top: -6px; height: 12px; border-left: 2px solid #222; }
+.pcut { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; } .pcut { --n: 11; } .pcut .prod { height: .9cm; border-style: dashed; color: #222; }
+.psnacks { display: flex; flex-wrap: wrap; gap: 6px; max-width: 14cm; }
+.pfoot { margin-top: 16px; font-size: 12px; color: #666; }
+.cert { border: 6px double #c9975b; padding: 1cm; text-align: center; } .cert .school { letter-spacing: .12em; text-transform: uppercase; color: #8a5a2a; margin: 0; }
+.cert h1 { font-size: 40px !important; margin: 6px 0 10px !important; color: #b0781a; } .cert h2 { font-size: 34px !important; margin: 4px 0 !important; border-bottom: 2px solid #222; display: inline-block; padding: 0 .5cm; }
+.cert h3 { font: 700 24px/1.2 system-ui, sans-serif; margin: 4px 0 12px; } .cert .sign { display: flex; justify-content: space-between; margin-top: 1.2cm; gap: 1cm; } .cert .sign span { flex: 1; border-top: 1.5px solid #222; padding-top: 4px; font-size: 14px; }
+@media (max-width: 560px) { #printout .page { padding: .6cm .5cm; } .pgrid { grid-template-columns: repeat(2, 1fr); } .pline span { font-size: 10px; } .cert { padding: .5cm; } .cert h1 { font-size: 30px !important; } .cert h2 { font-size: 26px !important; } }
+@media print {
+  @page { size: auto; margin: 1cm; }
+  body.printing > *:not(#printout) { display: none !important; }
+  body.printing #printout { position: static; overflow: visible; background: #fff; padding: 0; } body.printing .ptools { display: none; }
+  body.printing #printout .page { box-shadow: none; padding: 0; max-width: none; }
+}

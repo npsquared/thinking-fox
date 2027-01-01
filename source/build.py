@@ -13,7 +13,7 @@ os.makedirs(os.path.join(here, '..', 'jungle'), exist_ok=True)
 open(os.path.join(here, '..', 'jungle', 'index.html'), 'w', encoding='utf-8').write(page)
 
 # The school, the main page since 2026-12-31: its own markup, styles and code, sharing the pixel kit, voice and music.
-SCHOOL = ('core', 'tune', 'voice', 'kit', 'sprites', 'gui', 'school/base', 'school/art', 'school/kids', 'school/rooms', 'school/lessons', 'school/game', 'school/classroom', 'school/menus', 'school/parents', 'school/story', 'school/main')
+SCHOOL = ('core', 'tune', 'voice', 'kit', 'sprites', 'gui', 'school/base', 'school/art', 'school/kids', 'school/rooms', 'school/lessons', 'school/game', 'school/classroom', 'school/menus', 'school/parents', 'school/printables', 'school/story', 'school/main')
 SCHOOL_HOOK = "window.T={CLIPS,P,cam,keys,save,kid,tick,frame,things,hitAt,use,toWorld,fingerDown,fingerMove,fingerUp,findWay,startLesson,showLessons,openDoor,goHall,goTitle,play,openTale,turnPage,closeTale,openParents,openCheck,askNumber,LESSONS,PROLOGUE,CHAPTER,makePuzzle,askOf,lessonIntro,solvedWords,hintWords,readAloud,paw,tileX,TILEY,STATIONS,TABLES,get want(){return want},get L(){return L},get mode(){return mode},set mode(v){mode=v},get room(){return inRoom},get tale(){return tale},get page(){return page}};"
 def school_page():
     head, body = read('head.html'), read('school/body.html')
