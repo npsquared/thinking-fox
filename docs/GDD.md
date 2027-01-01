@@ -1,6 +1,6 @@
 # Thinking Fox — Game Design Document
 
-**Version:** 0.5 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.6 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 Thinking Fox is a cosy top-down pixel-art school adventure where children from kindergarten to
@@ -55,14 +55,14 @@ walk into a room → meet a helper with a problem → build the answer with cube
 
 | Feature | Status | Scope | Summary | Docs |
 |---|---|---|---|---|
-| Number rods | changed — code pending | MVP | Join rods as long as their number to fill gaps; today's number logs in a school look | [design](features/number-rods/design.md) |
+| Number rods | in progress | MVP | Join rods as long as their number to fill gaps; today's number logs in a school look | [design](features/number-rods/design.md) |
 | School map | in progress | MVP | One hallway with a door for each room; locked doors, stars and trophies on show | [design](features/school-map/design.md) |
 | Block Corner | in progress | MVP | Counting to 20 with linking cubes and ten frames | [design](features/block-corner/design.md) |
 | Snack Time | in progress | MVP | Taking away within 20 with snacks | [design](features/snack-time/design.md) |
 | Parents' corner | in progress | MVP | Grown-up check, child profiles, progress per skill, play-time limit, sound | [design](features/parents-corner/design.md) |
 | Rewards | in progress | MVP | Gold stars, stickers, coins, trophies, dress-up; nothing to buy with real money | [design](features/rewards/design.md) |
 | Story pages | idea | MVP | Prologue, a chapter per room and the 100th day finale, all voiced; the prologue and the Block Corner and Snack Time chapters are in the M1 preview | — |
-| Classroom | idea | MVP | The seven adding lessons from Jungle Islands, rebuilt on the floor number line | — |
+| Classroom | in progress | MVP | Adding within 20 with number rods on the floor number line, seven lessons | [design](features/classroom/design.md) |
 | Printables | idea | MVP | Worksheets and certificates per room for parents to print | — |
 | Gym | idea | later | Tens and ones and skip counting with bins of ten balls | — |
 | School Store | idea | later | Pay with Canadian coins for party supplies and collectibles | — |
@@ -121,6 +121,8 @@ walk into a room → meet a helper with a problem → build the answer with cube
   "Done" after counting; we'll watch for it in the first playtest.
 
 ## Change log
+**0.6 (2027-01-01):** M2 begins: the Classroom (adding with number rods) is built and opens after Block Corner.
+
 **0.5 (2027-01-01):** Bella inside the page at 32k to cut the page from 12 MB to 8 MB (owner's test); more praise for right answers.
 
 **0.4 (2027-01-01):** D-015 to D-017 after the owner's first play: teacher renamed, classmates resized, new storyteller.

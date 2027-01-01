@@ -1,10 +1,11 @@
 // ---------- the rooms: floors, walls and furniture. Positions are in world units; 0, 0 is the top left ----------
 const DOORS = ['corner', 'class', 'lunch', 'gym', 'store', 'art', 'library'];
-const OPEN_NOW = ['corner', 'lunch']; // the first test opens these two; the rest say "coming soon"
+const OPEN_NOW = ['corner', 'class', 'lunch']; // in the order they open; the rest say "coming soon"
 const ROOMS = {
   hall: { w: 1960, h: 730, wall: 236, floor: ['#fff3d6', '#f3e2bd'], start: { x: 120, y: 470 } },
   corner: { w: 1200, h: 920, wall: 230, floor: 'wood', start: { x: 130, y: 330 } },
   lunch: { w: 1450, h: 960, wall: 230, floor: ['#ffffff', '#c9efff'], start: { x: 110, y: 600 } },
+  class: { w: 1450, h: 960, wall: 230, floor: ['#e6f3d8', '#d6eac4'], start: { x: 110, y: 600 } },
 };
 const STATIONS = [{ x: 330, y: 470 }, { x: 900, y: 470 }, { x: 610, y: 650 }, { x: 330, y: 840 }, { x: 900, y: 840 }];
 const TABLES = [{ x: 470, y: 520, who: 'percy' }, { x: 1040, y: 520, who: 'ellie' }];
@@ -54,6 +55,7 @@ function roomThings(k) {
     put(TABLES[0].y - 70, (g) => paintEater(g, 'percy', TABLES[0].x - 10, TABLES[0].y - 70)); put(TABLES[1].y - 60, (g) => paintEater(g, 'ellie', TABLES[1].x + 20, TABLES[1].y - 60));
     put(2, (g) => { for (let i = 0; i <= 20; i++) paintTile(g, TILE0 + i * TILEW, TILEY, i, L && L.lit === i); });
   }
+  if (k === 'class') classThings(put, block);
   return { list, solid };
 }
 // Percy and Ellie sit behind the tables and eat what Fip hands them

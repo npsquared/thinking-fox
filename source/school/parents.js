@@ -24,11 +24,14 @@ const SKILLS = {
   corner: { what: 'Counting to 20: one cube for each number, seeing small amounts at a glance, more and fewer, making 10 on a ten frame, and counting on.',
     ont: { K: 'Kindergarten: Problem Solving and Innovating, numbers and counting', 1: 'Grade 1 math, strand B Number: B1 number sense', 2: 'Grade 2 math, strand B Number: B1 number sense' },
     home: ['Count stairs out loud as you climb, then count back down.', 'Show a handful of 3 to 5 spoons for a second, hide them, and ask how many.', 'Build two LEGO towers and ask which has more, and how many more to make them the same.', 'Use an egg carton with 10 cups: fill some and ask how many more make 10.'] },
+  class: { what: 'Adding within 20 with number rods: each rod is as long as its number, so rods joined end to end show a sum on the number line. Also the missing part of a sum, making a number in different ways, and adding three numbers.',
+    ont: { K: 'Kindergarten: Problem Solving and Innovating, early adding in daily routines', 1: 'Grade 1 math, strand B Number: B2 operations', 2: 'Grade 2 math, strand B Number: B2 operations' },
+    home: ['Cut paper strips 1 to 10 squares long, join two, and find the one strip that is just as long.', 'Ask: "I have 4 spoons. How many more make 7?"', 'Find all the ways to split 6 pieces of pasta into two piles.', 'Roll three dice and add them, starting with the biggest number.'] },
   lunch: { what: 'Taking away within 20: taking the extras off a plate, how many are left, the missing part, hopping back on a number line, and how adding helps taking away.',
     ont: { K: 'Kindergarten: Problem Solving and Innovating, early adding and taking away in daily routines', 1: 'Grade 1 math, strand B Number: B2 operations', 2: 'Grade 2 math, strand B Number: B2 operations' },
     home: ['At snack time, put out 8 crackers, eat 3, and ask how many are left.', 'Hide some grapes under a cup: "There were 7, now I see 4. How many are hiding?"', 'Draw a number line with chalk and hop back from 12.', 'Ask: "If 3 and 4 make 7, what is 7 take away 3?"'] },
 };
-const KIND_WORDS = { build: 'counting out a tower', peek: 'seeing at a glance', more: 'more and fewer', frame: 'making 10', teen: 'numbers after 10', on: 'counting on', eat: 'taking the extras away', left: 'how many are left', gone: 'the missing part', hop: 'hopping back', facts: 'adding and taking away together' };
+const KIND_WORDS = { build: 'counting out a tower', peek: 'seeing at a glance', more: 'more and fewer', frame: 'making 10', teen: 'numbers after 10', on: 'counting on', eat: 'taking the extras away', left: 'how many are left', gone: 'the missing part', hop: 'hopping back', facts: 'adding and taking away together', lay: 'matching a rod to a number', plus: 'adding two numbers', three: 'adding three numbers', gap: 'the missing part of a sum', make: 'making a number in different ways' };
 const mins = (s) => Math.round(s / 60);
 function openParents() {
   mode = 'parents'; show('parents'); drawParents(); $('parents').scrollTop = 0;
@@ -71,7 +74,7 @@ function parentsAct(e) {
   if (act !== 'reset' && act !== 'remove') resetAsk = 0;
   if (act === 'use') save.kid = +btn.closest('.kidrow').dataset.k;
   else if (act === 'add' && save.kids.length < 4) { const c = newKid(save.next++); save.kids.push(c); save.kid = c.id; }
-  else if (act === 'grade') { k.grade = v; delete k.skill.corner; delete k.skill.lunch; }
+  else if (act === 'grade') { k.grade = v; delete k.skill.corner; delete k.skill.class; delete k.skill.lunch; }
   else if (act === 'badge') k.badge = v;
   else if (act === 'open') k.open = v === '1';
   else if (act === 'limit') save.limit = +v;

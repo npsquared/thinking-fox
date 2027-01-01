@@ -32,15 +32,15 @@ function play() {
   if (outOfTime()) return tidyUp();
   const k = kid(); if (!k.seen.prologue) { k.seen.prologue = true; store(); openTale(PROLOGUE, () => goHall()); } else goHall();
 }
-const storySoFar = () => [...PROLOGUE, ...OPEN_NOW.flatMap((r) => [...(kid().seen[r] ? CHAPTER[r].start : []), ...(kid().seen[r + 'End'] ? CHAPTER[r].end : [])])];
+const storySoFar = () => [...PROLOGUE, ...OPEN_NOW.filter((r) => CHAPTER[r]).flatMap((r) => [...(kid().seen[r] ? CHAPTER[r].start : []), ...(kid().seen[r + 'End'] ? CHAPTER[r].end : [])])];
 
 // ---------- the doors and the lesson lists ----------
 function openDoor(r) {
   if (!OPEN_NOW.includes(r)) { sfx.bonk(); floater(doorSpot(r).x, ROOMS.hall.wall - 220, 'Soon!'); say(`${ROOM_NAMES[r]} opens soon!`.replace(/^the/, 'The')); return; }
-  if (!opens(r)) { sfx.bonk(); say('Finish Block Corner first!'); return; }
+  if (!opens(r)) { sfx.bonk(); say(`Finish ${ROOM_NAMES[OPEN_NOW[OPEN_NOW.indexOf(r) - 1]]} first!`); return; }
   if (outOfTime()) return tidyUp();
   const k = kid(); sfx.flag();
-  if (!k.seen[r]) { k.seen[r] = true; store(); openTale(CHAPTER[r].start, () => showLessons(r)); } else showLessons(r);
+  if (!k.seen[r] && CHAPTER[r]) { k.seen[r] = true; store(); openTale(CHAPTER[r].start, () => showLessons(r)); } else showLessons(r);
 }
 let listRoom = '';
 function showLessons(r) {
@@ -70,7 +70,7 @@ function showDone(n, whole) {
 }
 function doneNext() {
   const r = L.room, i = L.i, k = kid();
-  if (doneWhole && !k.seen[r + 'End']) { k.seen[r + 'End'] = true; store(); return openTale(CHAPTER[r].end, () => goHall(doorSpot(r))); }
+  if (doneWhole && CHAPTER[r] && !k.seen[r + 'End']) { k.seen[r + 'End'] = true; store(); return openTale(CHAPTER[r].end, () => goHall(doorSpot(r))); }
   if (i + 1 < LESSONS[r].length) { if (outOfTime()) return tidyUp(); return startLesson(r, i + 1); }
   goHall(doorSpot(r));
 }

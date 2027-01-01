@@ -19,14 +19,23 @@ const LESSONS = {
     { id: 'l6', name: 'Fix the facts', about: 'Adding helps taking away', kinds: ['facts'], steps: [[4, 7], [5, 10], [8, 14], [10, 20]] },
     { id: 'l7', name: 'The short cups', about: 'A bit of everything', kinds: ['eat', 'left', 'gone', 'hop', 'facts'], mix: true },
   ],
+  class: [ // after lunch in this list only so that the stickers already won keep their pictures; the hallway opens it second
+    { id: 'k1', name: 'Meet the rods', about: 'Find the rod that fills the hole', kinds: ['lay'], steps: [[1, 4], [2, 6], [3, 8], [4, 10]] },
+    { id: 'k2', name: 'Join two rods', about: 'Where do two rods end?', kinds: ['plus'], steps: [[2, 5], [3, 7], [4, 9], [5, 10]] },
+    { id: 'k3', name: 'The missing rod', about: 'Which rod fills the rest?', kinds: ['gap'], steps: [[3, 6], [4, 8], [5, 10], [6, 10]] },
+    { id: 'k4', name: 'Many ways to make', about: 'Fill the hole with any rods', kinds: ['make'], steps: [[3, 5], [4, 7], [5, 9], [6, 10]] },
+    { id: 'k5', name: 'Three rods', about: 'Add three numbers', kinds: ['three'], steps: [[3, 6], [4, 8], [5, 10], [6, 12]] },
+    { id: 'k6', name: 'Add to 20', about: 'Join rods past 10', kinds: ['plus'], steps: [[11, 13], [11, 15], [12, 17], [13, 20]], big: true },
+    { id: 'k7', name: 'Fix the number line', about: 'A bit of everything', kinds: ['lay', 'plus', 'gap', 'make', 'three'], mix: true },
+  ],
 };
 const ROOM_NAMES = { corner: 'Block Corner', lunch: 'Snack Time', class: 'the Classroom', gym: 'the Gym', store: 'the School Store', art: 'the Art Room', library: 'the Library' };
-const TROPHY = { corner: 'Counting Champ', lunch: 'Snack Fixer' };
+const TROPHY = { corner: 'Counting Champ', class: 'Rod Master', lunch: 'Snack Fixer' };
 const PER_LESSON = 5, TOPSTEP = 3;
 const lessonOf = (id) => { for (const r in LESSONS) { const i = LESSONS[r].findIndex((l) => l.id === id); if (i >= 0) return { room: r, i, l: LESSONS[r][i] }; } };
 function skillIn(inRoom) { const k = kid(); if (k.skill[inRoom] === undefined) k.skill[inRoom] = GRADES.indexOf(k.grade); return clamp(Math.round(k.skill[inRoom]), 0, TOPSTEP); }
 // a mixed lesson borrows the ranges of the lesson that teaches each kind
-const stepsFor = (inRoom, kind, l) => (l.mix ? LESSONS[inRoom].find((m) => !m.mix && m.kinds[0] === kind && (kind !== 'eat' || !m.snack)) : l).steps;
+const stepsFor = (inRoom, kind, l) => (l.mix ? LESSONS[inRoom].find((m) => !m.mix && m.kinds[0] === kind && (kind !== 'eat' || !m.snack) && !m.big) : l).steps;
 let lastAsk = '';
 function makePuzzle(inRoom, l, j) {
   const kind = l.mix ? l.kinds[j % l.kinds.length] : l.kinds[0], [lo, hi] = stepsFor(inRoom, kind, l)[skillIn(inRoom)];
@@ -37,6 +46,7 @@ function makePuzzle(inRoom, l, j) {
   return p;
 }
 function roll(kind, lo, hi) {
+  if (ROD_KINDS.includes(kind)) return rollRods(kind, lo, hi);
   const N = () => rnd(lo, hi);
   if (kind === 'build' || kind === 'peek') { const n = N(); return { n, have: 0, key: kind + n }; }
   if (kind === 'teen') { const n = N(); return { n, pre: 10, have: 10, key: 'teen' + n }; }
@@ -55,6 +65,7 @@ const cardsFor = (ans, lo, hi) => { const s = new Set([ans]); while (s.size < 3)
 const minus = '\u2212';
 function eqOf(p, solved) {
   const q = '<span class="q">?</span>', o = (x) => `<span>${x}</span>`, g = (n, c = 'a') => `<span class="g ${c}"><b>${n}</b></span>`;
+  if (ROD_KINDS.includes(p.kind)) return rodEq(p, solved, g, o, q);
   switch (p.kind) {
     case 'build': case 'teen': return `${o('Build')}${g(p.n)}`;
     case 'peek': return p.shown ? `${o('Build')}${solved ? g(p.n) : q}` : o('Look!');
@@ -68,10 +79,12 @@ function eqOf(p, solved) {
   }
 }
 function taskOf(p) {
+  if (ROD_KINDS.includes(p.kind)) return rodTask(p);
   return { build: 'Ring the bell when it is right!', teen: 'Here is a ten. Count on!', peek: p.shown ? 'How many dots did you see?' : 'Look quickly!', on: 'Count on!', more: p.step === 'pick' ? 'Which tower has more?' : 'Make them the same!', frame: 'How many more make 10?',
     eat: 'Give the extras to Percy!', left: 'How many are left?', gone: 'How many were eaten?', hop: 'Where do you land?', facts: 'Hop to the answer!' }[p.kind];
 }
 function askOf(p) { // the words of the read-aloud button; each part is one recording
+  if (ROD_KINDS.includes(p.kind)) return rodAsk(p);
   switch (p.kind) {
     case 'build': return `Build a tower of ${p.n}.|Ring the bell when you are done.`;
     case 'teen': return `Here is a tower of 10.|Build ${p.n}.|Ring the bell when you are done.`;

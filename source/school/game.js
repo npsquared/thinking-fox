@@ -11,7 +11,8 @@ const starsIn = (r) => { if (!LESSONS[r]) return ''; const n = LESSONS[r].reduce
 const roomDone = (r) => LESSONS[r] && LESSONS[r].every((l) => kid().done[l.id]);
 const trophies = () => OPEN_NOW.filter(roomDone);
 const nextRoom = () => OPEN_NOW.find((r) => !roomDone(r)) || '';
-const opens = (r) => OPEN_NOW.includes(r) && (kid().open || r === OPEN_NOW[0] || roomDone(OPEN_NOW[OPEN_NOW.indexOf(r) - 1]));
+// a room opens when the one before it is done; a room a child already started stays open, even if a new room now comes before it
+const opens = (r) => OPEN_NOW.includes(r) && (kid().open || r === OPEN_NOW[0] || roomDone(OPEN_NOW[OPEN_NOW.indexOf(r) - 1]) || kid().seen[r] || LESSONS[r].some((l) => kid().done[l.id]));
 const nextLesson = (r) => LESSONS[r].findIndex((l) => !kid().done[l.id]);
 
 function enterRoom(k, at) {
@@ -19,7 +20,7 @@ function enterRoom(k, at) {
   const s = at || ROOMS[k].start; Object.assign(P, { x: s.x, y: s.y, vx: 0, vy: 0, moving: false, dir: 'front', hurt: 0, stuck: 0 }); cam.snap = true;
 }
 function goHall(at) {
-  hideCard(); L = null; mode = 'hall'; sheetsOff(); enterRoom('hall', at); showHud(); say(nextRoom() ? `Let's go to ${ROOM_NAMES[nextRoom()]}!` : 'You fixed every inRoom!');
+  hideCard(); L = null; mode = 'hall'; sheetsOff(); enterRoom('hall', at); showHud(); say(nextRoom() ? `Let's go to ${ROOM_NAMES[nextRoom()]}!` : 'You fixed every room!');
 }
 
 // ---------- a lesson ----------
@@ -39,12 +40,12 @@ function newPuzzle() {
   const to = spotFor(p); if (to && L.n > 0 && Math.hypot(to.x - P.x, to.y - P.y) > 120) goal = { x: to.x, y: to.y, still: 0 };
   return p;
 }
-const spotFor = (p) => L.room === 'corner' ? { x: p.st.x, y: p.st.y + 110 } : p.kind === 'hop' ? null : { x: p.tb.x, y: p.kind === 'eat' ? p.tb.y + 90 : TILEY - 70 };
+const spotFor = (p) => L.room === 'class' ? rodSpot(p) : L.room === 'corner' ? { x: p.st.x, y: p.st.y + 110 } : p.kind === 'hop' ? null : { x: p.tb.x, y: p.kind === 'eat' ? p.tb.y + 90 : TILEY - 70 };
 const tileX = (i) => TILE0 + i * TILEW;
 const tileAt = (x, y) => { const i = Math.round((x - TILE0) / TILEW); return i >= 0 && i <= 20 && Math.abs(x - tileX(i)) < 30 && Math.abs(y - TILEY + 15) < 45 ? i : -1; };
 
 // A sticker hides somewhere in every lesson, in a wiggly backpack or lunch box
-const BAGS = { corner: [{ x: 1100, y: 420 }, { x: 560, y: 330 }, { x: 140, y: 880 }, { x: 1150, y: 880 }, { x: 760, y: 330 }, { x: 80, y: 600 }, { x: 640, y: 880 }], lunch: [{ x: 1380, y: 330 }, { x: 760, y: 340 }, { x: 1380, y: 700 }, { x: 60, y: 900 }, { x: 760, y: 680 }, { x: 1250, y: 340 }, { x: 640, y: 700 }] };
+const BAGS = { class: [{ x: 1380, y: 330 }, { x: 200, y: 340 }, { x: 1390, y: 700 }, { x: 60, y: 910 }, { x: 1390, y: 910 }, { x: 1100, y: 330 }, { x: 60, y: 430 }], corner: [{ x: 1100, y: 420 }, { x: 560, y: 330 }, { x: 140, y: 880 }, { x: 1150, y: 880 }, { x: 760, y: 330 }, { x: 80, y: 600 }, { x: 640, y: 880 }], lunch: [{ x: 1380, y: 330 }, { x: 760, y: 340 }, { x: 1380, y: 700 }, { x: 60, y: 900 }, { x: 760, y: 680 }, { x: 1250, y: 340 }, { x: 640, y: 700 }] };
 function hideBag(r, i) { const id = LESSONS[r][i].id; return kid().stickers.includes(id) ? null : { ...BAGS[r][i], id, found: false, fly: 0 }; }
 function findBag() {
   const b = L.bag; if (!b || b.found) return; b.found = true; kid().stickers.push(b.id); store(); sfx.heart(); puff(b.x, b.y - 40, 26, PARTY, 280); P.joy = 1;
@@ -64,6 +65,7 @@ function things() {
   }
   if (!L || mode !== 'play') return out;
   const p = L.p, b = L.bag; if (b && !b.found) add(b.x, b.y, 40, 70, 10, findBag, { spot: b, reach: 70, k: 'bag' });
+  if (L.room === 'class') { rodThings(p, add); return out; }
   if (L.room === 'corner') {
     const s = p.st, front = { x: s.x, y: s.y + 110 };
     if (p.kind === 'frame') { p.cards.forEach((c, i) => add(s.x - 140 + i * 140, s.y + 170, 50, 120, 10, () => answer(c), { spot: { x: s.x - 140 + i * 140, y: s.y + 230 }, reach: 380 })); return out; }
@@ -118,6 +120,7 @@ function eatOne() {
 function giveBack() { const p = p0(); if (!p || p.done || p.kind !== 'eat' || p.have >= p.m) return sfx.bonk(); p.have++; sfx.back(); calmCard(); say(String(p.m - p.have)); }
 function answer(v) {
   const p = p0(); if (!p || p.done) return;
+  if (ROD_KINDS.includes(p.kind)) { if (!rodsReady(p)) return say('Lay the rods first!'); return v === p.ans ? solve(p) : wrong(p, 'Count along the rods!'); }
   if (p.kind === 'left' && p.eaten < p.k) return; // let Ellie finish eating first
   if (v === p.ans) solve(p); else wrong(p, p.kind === 'frame' ? 'Count the empty spots!' : p.kind === 'hop' ? 'Count each hop!' : 'Count what is left!');
 }
@@ -131,6 +134,7 @@ function solve(p) {
   setTimeout(() => { if (!L || L.p !== p) return; L.puzzles.push(p); L.n++; if (L.n >= PER_LESSON) return finish(); L.p = newPuzzle(); L.lit = -1; showCard(); say(askOf(L.p)); }, 2300);
 }
 function solvedWords(p) {
+  if (ROD_KINDS.includes(p.kind)) return rodSolved(p);
   switch (p.kind) {
     case 'build': case 'peek': case 'teen': case 'on': return `${p.n}!`;
     case 'more': return `${p.a} and ${p.a}.`;
@@ -139,7 +143,7 @@ function solvedWords(p) {
     default: return `${p.ans}!`;
   }
 }
-const where = (p) => L.room === 'corner' ? { x: p.st.x, y: p.st.y - 100 } : p.kind === 'eat' ? { x: p.tb.x, y: p.tb.y - 60 } : { x: P.x, y: P.y - 60 };
+const where = (p) => L.room === 'class' ? { x: edge(p.s) + p.c * TILEW / 2, y: TILEY - 40 } : L.room === 'corner' ? { x: p.st.x, y: p.st.y - 100 } : p.kind === 'eat' ? { x: p.tb.x, y: p.tb.y - 60 } : { x: P.x, y: P.y - 60 };
 let hint = 0;
 function wrong(p, text) {
   p.tries++; const k = kid(); if (p.tries === 1) k.skill[L.room] = clamp((k.skill[L.room] ?? 0) - 1, 0, TOPSTEP);
@@ -148,6 +152,7 @@ function wrong(p, text) {
   showHint(p, text); say([text, hintWords(p)].filter(Boolean).join('|'));
 }
 function hintWords(p) { // count along with the child
+  if (ROD_KINDS.includes(p.kind)) return rodsOnTop(p) ? '' : `This hole is ${p.c} long.`;
   const n = p.kind === 'more' ? Math.max(p.base.a, p.base.b) : p.kind === 'eat' ? p.n : p.kind === 'frame' ? p.ans : p.ans ?? p.n;
   if (['build', 'peek', 'teen', 'on'].includes(p.kind)) return `This tower needs ${p.n}.`;
   if (p.kind === 'more') return p.step === 'pick' ? '' : `Make both towers ${n}.`;
@@ -183,7 +188,7 @@ function calmCard() { if (hint) { hint = 0; $('count').hidden = true; setTask(ta
 function hideCard() { card.hidden = true; hint = 0; }
 // After a wrong answer, the amounts are laid out in rows of five and counted one by one; what was taken away is crossed out.
 function showHint(p, text) {
-  hint = 1; setTask(text); const n = { build: p.n, peek: p.n, teen: p.n, on: p.n, more: p.base ? Math.max(p.base.a, p.base.b) : Math.max(p.a, p.b), frame: 10, eat: p.m, left: p.m, gone: p.m, hop: p.m, facts: p.c }[p.kind];
+  hint = 1; setTask(text); const n = { build: p.n, peek: p.n, teen: p.n, on: p.n, more: p.base ? Math.max(p.base.a, p.base.b) : Math.max(p.a, p.b), frame: 10, eat: p.m, left: p.m, gone: p.m, hop: p.m, facts: p.c }[p.kind] ?? p.c;
   const cross = { eat: p.m - p.n, left: p.k, gone: p.m - p.n, hop: p.k, facts: p.a, frame: 0 }[p.kind] || 0, filled = p.kind === 'frame' ? p.k : n;
   $('count').innerHTML = Array.from({ length: n }, (_, i) => { const x = p.kind === 'frame' ? i >= filled : i >= n - cross, label = p.kind === 'frame' ? (x ? i - filled + 1 : '') : x ? '' : i + 1; return `<i class="${x ? 'x' : i < 5 || i >= 10 && i < 15 ? 'a' : 'b'}" style="animation-delay:${(.3 + i * (n > 10 ? .13 : .25)).toFixed(2)}s">${label}</i>`; }).join('');
   $('count').style.gridTemplateColumns = `repeat(${Math.min(10, n)}, auto)`; $('count').hidden = false;
@@ -261,7 +266,7 @@ function tick(dt) {
   if (L) { L.yay = Math.max(0, L.yay - dt); L.drop = Math.max(0, L.drop - dt * 5); L.ding = Math.max(0, (L.ding || 0) - dt); if (L.munch) L.munch.t -= dt; }
   if (mode === 'play' || mode === 'hall') { const k = kid(); playedToday(); k.today.s += dt; if (L) L.time += dt; }
   if (mode !== 'play' && mode !== 'hall') return;
-  const p = p0();
+  const p = p0(); if (p && ROD_KINDS.includes(p.kind)) rodTick(p, dt);
   if (p && p.kind === 'peek' && p.peek > 0 && (p.peek -= dt) <= 0) { if (!p.shown) { p.shown = true; showCard(); say(askOf(p)); } }
   if (p && p.kind === 'left' && p.eaten < p.k && (p.eating -= dt) <= 0) { p.eaten++; p.eating = .55; L.munch = { who: 'ellie', t: .5 }; sfx.chomp(); const t = p.tb; fly.push({ k: 'snack', s: p.snack, x0: t.x, y0: t.y - 60, x1: t.x + 20, y1: t.y - 110, t: 0, d: .35 }); }
   P.hurt = Math.max(0, P.hurt - dt); P.stuck = Math.max(0, P.stuck - dt);
@@ -274,7 +279,7 @@ function tick(dt) {
   if (free(P.x + P.vx * dt, P.y, list)) P.x += P.vx * dt; else P.vx = 0;
   if (free(P.x, P.y + P.vy * dt, list)) P.y += P.vy * dt; else P.vy = 0;
   // on the number line, every tile Fip passes is counted out loud
-  if (p && (p.kind === 'hop' || L.room === 'lunch' && p.kind !== 'eat')) { const i = tileAt(P.x, P.y); if (i >= 0 && i !== L.lit) { L.lit = i; if (p.kind === 'hop' && !p.done) { sfx.tick(); say(String(i)); } } }
+  if (p && (p.kind === 'hop' || L.room === 'lunch' && p.kind !== 'eat' || L.room === 'class' && rodsOnTop(p))) { const i = tileAt(P.x, P.y); if (i >= 0 && i !== L.lit) { L.lit = i; if (p.kind === 'hop' && !p.done) { sfx.tick(); say(String(i)); } } }
   const b = L && L.bag; if (b && !b.found && Math.hypot(b.x - P.x, b.y - P.y) < 60) findBag();
 }
 
@@ -282,7 +287,8 @@ function tick(dt) {
 function keepInView() {
   const b = { x0: P.x - 50, x1: P.x + 50, y0: P.y - 150, y1: P.y + 20 }, add = (x0, y0, x1, y1) => { b.x0 = Math.min(b.x0, x0); b.y0 = Math.min(b.y0, y0); b.x1 = Math.max(b.x1, x1); b.y1 = Math.max(b.y1, y1); };
   const p = p0(); if (!p || mode !== 'play') return b;
-  if (L.room === 'corner') { const s = p.st, top = clamp(Math.max(p.n || 0, p.a || 0, p.b || 0, p.have || 0, 5), 5, 10); add(s.x - 240, s.y - top * 22.5 - 90, s.x + 240, s.y + (p.kind === 'frame' ? 200 : 60)); }
+  if (L.room === 'class') rodView(p, add);
+  else if (L.room === 'corner') { const s = p.st, top = clamp(Math.max(p.n || 0, p.a || 0, p.b || 0, p.have || 0, 5), 5, 10); add(s.x - 240, s.y - top * 22.5 - 90, s.x + 240, s.y + (p.kind === 'frame' ? 200 : 60)); }
   else if (p.kind === 'eat' || p.kind === 'left' && p.eaten < p.k) { const t = p.tb; add(t.x - 220, t.y - 230, t.x + 220, t.y + 30); }
   else { const t = p.tb; if (p.kind === 'hop') add(tileX(Math.max(0, p.m - 6)) - 40, TILEY - 60, tileX(p.m) + 40, TILEY + 20); else add(t.x - 200, t.y - 125, t.x + 200, t.y); add(P.x - 230, TILEY - 60, P.x + 230, TILEY + 20); }
   return b;
@@ -306,7 +312,7 @@ function frame() {
   if (L && mode !== 'title') paintLesson(list);
   list.push([P.y, () => { if (P.hurt > 0 && Math.floor(clock * 14) % 2) return; shade(cx, P.x, P.y, 24, 4); cx.save(); cx.translate(P.x, P.y); paintFox(cx, { dir: P.dir, face: P.face, run: P.run, moving: P.moving, joy: P.joy > 0 || mode === 'done', t: clock, hat: kid().hat, outfit: kid().outfit }); cx.restore(); }]);
   list.sort((a, b) => a[0] - b[0]); for (const [, f] of list) f(cx);
-  for (const f of fly) { const k = f.t / f.d, x = f.x0 + (f.x1 - f.x0) * k, y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * Math.PI) * 90; if (f.k === 'cube') paintCube(cx, x, y, 0); else paintSnack(cx, f.s, x, y); }
+  for (const f of fly) { const k = f.t / f.d, x = f.x0 + (f.x1 - f.x0) * k, y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * Math.PI) * 90; if (f.k === 'cube') paintCube(cx, x, y, 0); else if (f.k === 'rod') paintRod(cx, f.n, x, y); else paintSnack(cx, f.s, x, y); }
   if (mode === 'play' || mode === 'hall') paintPointer(cx);
   for (const b of bits) { cx.globalAlpha = Math.min(1, b.t * 3); const q = b.r > 7 ? 3 : 2; cx.fillStyle = b.c; cx.fillRect(Math.round(b.x * PX) / PX, Math.round(b.y * PX) / PX, q / PX, q / PX); }
   for (const f of floaters) { cx.globalAlpha = Math.min(1, f.t * 2); pix(cx, words(f.text, '#ffc928', INK, 1), f.x, f.y); } cx.globalAlpha = 1;
@@ -315,7 +321,8 @@ function frame() {
 function paintLesson(list) {
   const p = L.p, put = (y, f) => list.push([y, f]), b = L.bag;
   if (b && !b.found) put(b.y, (g) => { const wig = calm ? 0 : Math.sin(clock * 9) * (Math.sin(clock * 1.3) > .3 ? 1 : 0); g.save(); g.translate(b.x, b.y); g.rotate(wig * .12); shade(g, 0, 0, 20, 3); pix(g, keep('bag' + L.room, () => bagArt(L.room === 'lunch')), 0, 0); g.restore(); });
-  if (L.room === 'corner') {
+  if (L.room === 'class') paintRack(put, p);
+  else if (L.room === 'corner') {
     STATIONS.forEach((s, i) => { if (i < L.n) { const q = L.puzzles[i]; if (q) put(s.y, (g) => paintDoneTower(g, q, s)); } else if (i > L.n) put(s.y, (g) => paintToppled(g, s, i)); });
     paintStation(put, p, p.st);
   } else {
@@ -356,6 +363,6 @@ function paintPointer(g) {
 }
 function nextThing() {
   if (inRoom === 'hall') { const r = nextRoom(); if (!r) return null; const i = DOORS.indexOf(r); return { x: 230 + i * 250, y: ROOMS.hall.wall + 40 }; }
-  const p = p0(); if (!p || p.done) return null; if (L.room === 'corner') return { x: p.st.x, y: p.st.y };
+  const p = p0(); if (!p || p.done) return null; if (L.room === 'class') return rodsReady(p) && rodsOnTop(p) ? { x: P.x, y: TILEY } : { x: edge(p.s) + 80, y: rackY(0) }; if (L.room === 'corner') return { x: p.st.x, y: p.st.y };
   if (p.kind === 'eat') return { x: p.tb.x, y: p.tb.y }; return p.kind === 'hop' ? null : { x: P.x, y: TILEY };
 }
