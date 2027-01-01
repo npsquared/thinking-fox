@@ -1,13 +1,15 @@
 // ---------- the title, the lesson lists, the end of a lesson and the hallway's cubby, sticker book and trophies ----------
 const show = (id, on = true) => { $(id).hidden = !on; };
-const sheetsOff = () => { for (const id of ['title', 'lessons', 'paused', 'done', 'box', 'check', 'parents', 'story']) show(id, false); };
+const sheetsOff = () => { for (const id of ['title', 'names', 'lessons', 'paused', 'done', 'box', 'check', 'parents', 'story']) show(id, false); };
 const doorSpot = (r) => ({ x: 230 + DOORS.indexOf(r) * 250, y: ROOMS.hall.wall + 80 });
 const starRow = (n, of = 3) => Array.from({ length: of }, (_, i) => `<svg class="${i < n ? '' : 'empty'}"><use href="#i-star"/></svg>`).join('');
 const COIN = (s, x, y) => { s.part(s.ell(x, y, x + 14, y + 14), ...GOLD, INK, 2); s.part(s.rr(x + 5, y + 4, x + 9, y + 10, 1), '#fff3b0'); };
-{ // two more icons for the page: a coin and a padlock
+{ // more icons for the page: a coin, a pencil, a dice and a padlock
   const make = (w, h, f) => { const s = new Art(w, h); f(s); return s; };
   const add = (k, art) => { const el = $('i-' + k); el.setAttribute('viewBox', `0 0 ${art.w} ${art.h}`); el.setAttribute('shape-rendering', 'crispEdges'); el.innerHTML = squares(art); };
   add('coin', make(17, 17, (s) => COIN(s, 1, 1)));
+  add('pencil', make(17, 17, (s) => { s.part(s.poly([2, 12], [11, 3], [14, 6], [5, 15]), '#ffc928', '#fff08a', '#d08d12', INK); s.part(s.poly([2, 12], [5, 15], [1, 16]), '#f2d2a8', null, null, INK); s.part(s.poly([11, 3], [13, 1], [16, 4], [14, 6]), '#ff8ac2', null, null, INK); }));
+  add('dice', make(17, 17, (s) => { s.part(s.rr(1, 1, 15, 15, 3), '#ffffff', null, '#c8d0da', INK); s.part(s.rect(4, 4, 5, 5), INK); s.part(s.rect(7, 7, 8, 8), INK); s.part(s.rect(10, 10, 11, 11), INK); s.part(s.rect(10, 4, 11, 5), INK); s.part(s.rect(4, 10, 5, 11), INK); }));
   add('lock', make(15, 17, (s) => { s.part(s.and(s.ell(3, 1, 11, 11), (x, y) => (x - 7) ** 2 + (y - 6) ** 2 > 6), '#8b98a8', null, null, INK); s.part(s.rr(1, 7, 13, 16, 2), ...GOLD, INK); s.part(s.rect(6, 10, 8, 13), INK); }));
 }
 function trophyArt(k) { // a gold cup with the room's colour on its ribbon
@@ -20,16 +22,11 @@ const paintOn = (el, art, n = 34) => { const g = fit(el, n, n, crisp(el.clientWi
 
 // ---------- the title ----------
 function goTitle() {
-  hush(); hideCard(); L = null; mode = 'title'; sheetsOff(); show('hud', false); enterRoom('hall', { x: 600, y: 520 }); show('title'); whoRow();
-}
-function whoRow() { // more than one child on this device: tap your badge
-  const box = $('who'); box.hidden = save.kids.length < 2; if (box.hidden) return;
-  box.innerHTML = save.kids.map((k) => `<button data-k="${k.id}" class="${k.id === save.kid ? 'on' : ''}" aria-pressed="${k.id === save.kid}"><canvas width="32" height="32"></canvas>${esc(k.name || 'Player ' + k.id)}</button>`).join('');
-  for (const b of box.children) { const g = b.firstChild.getContext('2d'); g.imageSmoothingEnabled = false; pix(g, badgeCanvas(save.kids.find((k) => k.id === +b.dataset.k).badge), 16, 16); b.firstChild.style.width = b.firstChild.style.height = '40px';
-    b.addEventListener('click', () => { wake(); save.kid = +b.dataset.k; store(); sfx.tick(); whoRow(); say('Hi there!'); }); }
+  hush(); hideCard(); L = null; mode = 'title'; sheetsOff(); show('hud', false); enterRoom('hall', { x: 600, y: 520 }); show('title'); meCard();
 }
 function play() {
   if (outOfTime()) return tidyUp();
+  if (!kid().user) return pickName(play, goTitle); // a child who has no name yet picks one first
   const k = kid(); if (!k.seen.prologue) { k.seen.prologue = true; store(); openTale(PROLOGUE, () => goHall()); } else goHall();
 }
 const storySoFar = () => [...PROLOGUE, ...OPEN_NOW.filter((r) => CHAPTER[r]).flatMap((r) => [...(kid().seen[r] ? CHAPTER[r].start : []), ...(kid().seen[r + 'End'] ? CHAPTER[r].end : [])])];

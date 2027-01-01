@@ -38,7 +38,7 @@ function openParents() {
 }
 function drawParents() {
   const k = kid(), b = $('pbody');
-  const kids = save.kids.map((c) => `<div class="kidrow ${c.id === k.id ? 'on' : ''}" data-k="${c.id}"><canvas width="32" height="32"></canvas><div><b>${esc(c.name || 'Player ' + c.id)}</b><div class="small">Grade ${c.grade === 'K' ? 'kindergarten' : c.grade} · ${Object.keys(c.done).length} ${Object.keys(c.done).length === 1 ? 'lesson' : 'lessons'} · ${c.stickers.length} ${c.stickers.length === 1 ? 'sticker' : 'stickers'}</div></div>${c.id === k.id ? '<span class="small">Playing now</span>' : `<button class="pb main" data-act="use">Play as ${esc(c.name || 'Player ' + c.id)}</button>`}</div>`).join('');
+  const kids = save.kids.map((c) => `<div class="kidrow ${c.id === k.id ? 'on' : ''}" data-k="${c.id}"><canvas width="60" height="34"></canvas><div><b>${esc(nameOf(c))}</b>${c.name ? ` <span class="small">(${esc(c.name)})</span>` : ''}<div class="small">Grade ${c.grade === 'K' ? 'kindergarten' : c.grade} · ${Object.keys(c.done).length} ${Object.keys(c.done).length === 1 ? 'lesson' : 'lessons'} · ${c.stickers.length} ${c.stickers.length === 1 ? 'sticker' : 'stickers'}</div></div>${c.id === k.id ? '<span class="small">Playing now</span>' : `<button class="pb main" data-act="use">Play as ${esc(nameOf(c))}</button>`}</div>`).join('');
   const rows = (r) => LESSONS[r].map((l) => `<tr><td>${esc(l.name)}</td><td>${'★'.repeat(k.done[l.id] || 0) || '<span class="small">not yet</span>'}</td><td class="small">${esc(l.about)}</td></tr>`).join('');
   const roomPart = (r) => { const s = k.stats[r] || { right: 0, wrong: 0, tricky: {} }, tr = Object.entries(s.tricky).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([q]) => KIND_WORDS[q]).filter(Boolean), sk = SKILLS[r];
     return `<section><h3>${ROOM_NAMES[r].replace(/^the /, '')}</h3><p>${sk.what}</p><p class="small">Ontario curriculum: ${sk.ont[k.grade]}.</p>
@@ -49,11 +49,13 @@ function drawParents() {
   b.innerHTML = `
     <section><h3>Children on this device</h3><p class="small">Each child has their own stars, stickers and coins. Up to 4.</p>${kids}
       ${save.kids.length < 4 ? '<button class="pb" data-act="add">Add a child</button>' : ''}</section>
-    <section><h3>${esc(k.name || 'Player ' + k.id)}</h3>
-      <label>Name <input type="text" id="kname" maxlength="14" value="${esc(k.name)}" placeholder="First name or nickname" autocomplete="off"></label>
+    <section><h3>${esc(nameOf(k))}</h3>
+      <div class="opts"><button class="pb" data-act="rename">${k.user ? 'Pick a new name' : 'Pick a name'}</button></div>
+      <p class="small">Names are made up by the game from a hand-checked list of friendly words, like Sunny Bunny 7, so your child never types a real name. The animal in the name is your child's picture. A new name keeps all the stars, stickers and coins.</p>
+      <label>Nickname for grown-ups <input type="text" id="kname" maxlength="14" value="${esc(k.name)}" placeholder="Optional" autocomplete="off"></label>
+      <p class="small">Only shown here in the parents' corner, to help tell children apart. It stays on this device.</p>
       <p>Grade</p><div class="opts">${GRADES.map((g) => opt('grade', g, g === 'K' ? 'Kindergarten' : 'Grade ' + g, k.grade === g)).join('')}</div>
       <p class="small">The grade sets where each room starts. After that, the game follows how your child does: right first answers make the numbers bigger, mistakes make them smaller.</p>
-      <p>Badge</p><div class="opts badges">${BADGES.map((g) => `<button data-act="badge" data-v="${g}" aria-pressed="${k.badge === g}" aria-label="${g}"><canvas width="32" height="32"></canvas></button>`).join('')}</div>
       <p>Lessons</p><div class="opts">${opt('open', 0, 'In order', !k.open)}${opt('open', 1, 'All open', !!k.open)}</div>
       <p class="small">Played today: ${mins(playedToday())} min.</p>
       <div class="opts">${save.kids.length > 1 ? '<button class="pb warn" data-act="remove">Remove this child</button>' : ''}<button class="pb warn" data-act="reset">Start this child over</button></div></section>
@@ -61,10 +63,9 @@ function drawParents() {
     <section><h3>Play time</h3><p class="small">When time is up, a bell rings and the game says it is tidy-up time. It counts per child, per day.</p>
       <div class="opts">${[0, 15, 20, 30].map((m) => opt('limit', m, m ? m + ' minutes a day' : 'No limit', save.limit === m)).join('')}</div></section>
     <section><h3>Sound</h3><div class="opts">${opt('sound', 'music', 'Music', save.sound.music)}${opt('sound', 'voice', 'Voice', save.sound.voice)}${opt('sound', 'sfx', 'Sound effects', save.sound.sfx)}</div></section>
-    <section><h3>Print at home</h3><p class="small">A worksheet for each room, with numbers that fit ${esc(k.name || 'your child')}'s grade, and a certificate once a room is finished. They are made on this device; nothing is sent anywhere.</p>${printButtons()}</section>
-    <section><h3>Privacy</h3><p class="small">There is no sign-up and no account. Names, stars and progress stay in this browser on this device and are never sent anywhere. The public site counts visits without cookies and sends nothing about play. Clearing this browser's site data removes all progress.</p></section>`;
-  for (const row of b.querySelectorAll('.kidrow')) { const c = row.querySelector('canvas'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; pix(g, badgeCanvas(save.kids.find((q) => q.id === +row.dataset.k).badge), 16, 16); }
-  for (const btn of b.querySelectorAll('.badges button')) { const g = btn.firstChild.getContext('2d'); g.imageSmoothingEnabled = false; pix(g, badgeCanvas(btn.dataset.v), 16, 16); }
+    <section><h3>Print at home</h3><p class="small">A worksheet for each room, with numbers that fit ${esc(nameOf(k))}'s grade, and a certificate once a room is finished. They are made on this device; nothing is sent anywhere.</p>${printButtons()}</section>
+    <section><h3>Privacy</h3><p class="small">There is no sign-up and no account. The made-up names, stars and progress stay in this browser on this device and are never sent anywhere. The public site counts visits without cookies and sends nothing about play. Clearing this browser's site data removes all progress.</p></section>`;
+  for (const row of b.querySelectorAll('.kidrow')) { const c = save.kids.find((q) => q.id === +row.dataset.k); nameCanvas(row.querySelector('canvas'), c.user, c.badge); }
   $('kname').addEventListener('input', (e) => { k.name = e.target.value.replace(/[<>]/g, '').slice(0, 14); store(); });
   $('kname').addEventListener('change', drawParents);
 }
@@ -72,17 +73,17 @@ let resetAsk = 0;
 function parentsAct(e) {
   const btn = e.target.closest('button[data-act]'); if (!btn) return; const act = btn.dataset.act, v = btn.dataset.v, k = kid();
   if (act === 'print') { openPrint(v); return; }
+  if (act === 'rename') { const back = () => { mode = 'parents'; show('parents'); drawParents(); }; show('parents', false); pickName(back, back); return; }
   if (act !== 'reset' && act !== 'remove') resetAsk = 0;
   if (act === 'use') save.kid = +btn.closest('.kidrow').dataset.k;
-  else if (act === 'add' && save.kids.length < 4) { const c = newKid(save.next++); save.kids.push(c); save.kid = c.id; }
+  else if (act === 'add' && save.kids.length < 4) { const c = newKid(save.next++); save.kids.push(c); save.kid = c.id; store(); const back = () => { mode = 'parents'; show('parents'); drawParents(); }; show('parents', false); return pickName(back, back); }
   else if (act === 'grade') { k.grade = v; delete k.skill.corner; delete k.skill.class; delete k.skill.lunch; }
-  else if (act === 'badge') k.badge = v;
   else if (act === 'open') k.open = v === '1';
   else if (act === 'limit') save.limit = +v;
   else if (act === 'sound') { save.sound[v] = !save.sound[v]; if (v === 'voice' && !save.sound.voice) hush(); }
   else if (act === 'reset' || act === 'remove') {
     if (resetAsk !== act) { resetAsk = act; btn.textContent = act === 'reset' ? 'Tap again to start over' : 'Tap again to remove'; return; }
-    resetAsk = 0; if (act === 'reset') { const c = newKid(k.id); Object.assign(k, { ...c, name: k.name, badge: k.badge, grade: k.grade }); }
+    resetAsk = 0; if (act === 'reset') { const c = newKid(k.id); Object.assign(k, { ...c, name: k.name, user: k.user, badge: k.badge, grade: k.grade }); }
     else { save.kids = save.kids.filter((c) => c.id !== k.id); save.kid = save.kids[0].id; }
   }
   store(); drawParents();

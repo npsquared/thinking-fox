@@ -1,6 +1,6 @@
 # Parents' corner
 
-**Status:** in progress · **Updated:** 2026-12-31 · [GDD](../../GDD.md) · [Implementation](implementation.md) · [Testing](testing.md)
+**Status:** in progress · **Updated:** 2027-01-01 · [GDD](../../GDD.md) · [Implementation](implementation.md) · [Testing](testing.md)
 
 A calm, grown-up screen behind a check a young child can't pass. Parents add a profile for each
 child on the device, see what each one has learned and finds tricky, limit play time and set the
@@ -9,9 +9,10 @@ sound. Nothing is sent anywhere and nobody signs up. Serves "parents trust it".
 ## Rules
 1. **Grown-up check:** hold the apple button for 2 seconds, then tap the number written in words
    ("forty-six") from 4 numerals. A wrong pick closes the check.
-2. **Profiles:** up to 4 children. Each has an animal badge and an optional first name typed by the
-   parent, plus a grade (K, 1 or 2) that sets where each room starts. The title screen asks "Who's
-   playing?" when there's more than one.
+2. **Profiles:** up to 4 children. Each has a made-up [player name](../player-names/design.md) whose
+   animal is their badge (with "Pick a new name" here), an optional nickname only grown-ups see, and
+   a grade (K, 1 or 2) that sets where each room starts. The game opens on "Who's playing?" when
+   there's more than one.
 3. **Progress:** for each room, what it teaches, the stars per lesson, answers right first time and
    answers that needed another go, and the two kinds of puzzle that were trickiest. Each room names
    its Ontario strand for the child's grade (for example "Grade 1 math, strand B Number: B2
@@ -27,7 +28,7 @@ sound. Nothing is sent anywhere and nobody signs up. Serves "parents trust it".
 
 ## Save data
 - Same save key, `foxmetic`. The save gains `kids` (list), `kid` (the id playing now), `limit`,
-  `sound` and `next`; each child holds `name`, `badge`, `grade`, `coins`, `owned`, `hat`, `outfit`,
+  `sound` and `next`; each child holds `name` (the grown-ups' nickname), `user` (the made-up name), `badge`, `grade`, `coins`, `owned`, `hat`, `outfit`,
   `done`, `stickers`, `skill`, `seen`, `stats`, `today` and `open`.
 - First load of the new version: today's save becomes the first profile, so nobody loses coins or
   dress-up items.
@@ -45,4 +46,5 @@ sound. Nothing is sent anywhere and nobody signs up. Serves "parents trust it".
 
 ## History
 - 2026-12-31: designed.
+- 2027-01-01: the typed name and badge picker give way to player names; the typed name stays as a nickname.
 - 2026-12-31: M1 built. Progress shows strands rather than expectation codes until those are checked.
