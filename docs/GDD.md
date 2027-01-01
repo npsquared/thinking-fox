@@ -1,6 +1,6 @@
 # Thinking Fox — Game Design Document
 
-**Version:** 0.6 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.7 · **Updated:** 2027-01-01 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 Thinking Fox is a cosy top-down pixel-art school adventure where children from kindergarten to
@@ -61,7 +61,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
 | Snack Time | in progress | MVP | Taking away within 20 with snacks | [design](features/snack-time/design.md) |
 | Parents' corner | in progress | MVP | Grown-up check, child profiles, progress per skill, play-time limit, sound | [design](features/parents-corner/design.md) |
 | Rewards | in progress | MVP | Gold stars, stickers, coins, trophies, dress-up; nothing to buy with real money | [design](features/rewards/design.md) |
-| Story pages | idea | MVP | Prologue, a chapter per room and the 100th day finale, all voiced; the prologue and the Block Corner and Snack Time chapters are in the M1 preview | — |
+| Story pages | in progress | MVP | Prologue, a chapter per room and the 100th day finale, all voiced; the prologue and the Block Corner, Classroom and Snack Time chapters are in; characters speak in their own voices | — |
 | Classroom | in progress | MVP | Adding within 20 with number rods on the floor number line, seven lessons | [design](features/classroom/design.md) |
 | Printables | idea | MVP | Worksheets and certificates per room for parents to print | — |
 | Gym | idea | later | Tens and ones and skip counting with bins of ten balls | — |
@@ -111,6 +111,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
 | D-015 | 2027-01-01 | The teacher is Miss Toulouse (was Ms. Marigold) | keep the first name | owner's call; the storyteller read "Ms." as "M S" | story pages |
 | D-016 | 2027-01-01 | The classmates are drawn as kids of Fip's size, standing on two feet in school clothes; Ellie is only a little taller | the jungle friends scaled up | owner: they looked like Fip's pets, and Ellie was huge | all scenes |
 | D-017 | 2027-01-01 | Storyteller Bella is built in; the Heart and Bella mix and Sarah are kept as options only the owner switches, with `?storyteller=mix` or `?storyteller=sarah` (`bella` switches back), remembered on that device; the other two are separate files, `voices/mix.json` and `voices/sarah.json`, fetched only when chosen | all three inside the page | owner ranked Bella, the mix, then Sarah; three voices inside would triple the page size | voice |
+| D-018 | 2027-01-01 | Characters speak their own lines in voices of their own (Miss Toulouse bf_emma, Mr. Bucky bm_george, Percy am_puck, Mags af_jessica, Hazel bf_isabella, Tilly af_nicole, Dot bf_lily, Fip af_nova); the storyteller narrates the rest. A story line starting `@name` is that character's; their recordings are built into the page whichever storyteller is chosen | the storyteller reads everything | owner asked for different voices for Miss Toulouse and every other character who speaks | story pages, voice |
 
 ## Open questions
 - **Assumptions to confirm:** every name in the story doc; the reward numbers in
@@ -121,6 +122,8 @@ walk into a room → meet a helper with a problem → build the answer with cube
   "Done" after counting; we'll watch for it in the first playtest.
 
 ## Change log
+**0.7 (2027-01-01):** the Classroom chapter (holes in the number line, Mr. Bucky's rods, the glowing marble, Percy blames Mags); Percy's blame moves from Block Corner's end to the Classroom's; D-018 character voices.
+
 **0.6 (2027-01-01):** M2 begins: the Classroom (adding with number rods) is built and opens after Block Corner.
 
 **0.5 (2027-01-01):** Bella inside the page at 32k to cut the page from 12 MB to 8 MB (owner's test); more praise for right answers.

@@ -7,11 +7,20 @@ here = os.path.dirname(os.path.abspath(__file__))
 src = lambda n: open(os.path.join(here, n), encoding='utf-8').read()
 # The storytellers (Kokoro v1.0, Apache 2.0, natural pitch). Bella is built into the game; the others load when chosen.
 STORYTELLERS = {'bella': (['af_bella'], 1.0), 'mix': (['af_heart', 'af_bella'], 1.0), 'sarah': (['af_sarah'], .95)}
+# The characters who speak in the story, each in a voice of their own (a line starting "@toulouse " is Miss Toulouse)
+CAST = {'toulouse': ('bf_emma', .95), 'bucky': ('bm_george', .95), 'percy': ('am_puck', 1.05), 'tilly': ('af_nicole', .95), 'dot': ('bf_lily', 1.05),
+        'mags': ('af_jessica', 1.0), 'ellie': ('af_kore', .95), 'hazel': ('bf_isabella', 1.0), 'fip': ('af_nova', 1.0)}
 KBPS = os.environ.get('KBPS', '32k')  # Bella inside the page is 32k to keep it small; mix and sarah were recorded at 48k
 
 def lines():
     out = []; add = lambda *a: out.extend(a)
-    for q, text in re.findall(r"text: (['\"])(.*?)\1 }", src('story.js')): add(text.replace('|', ' '))
+    for q, text in re.findall(r"text: (['\"])(.*?)\1 }", src('story.js')):  # a page is one recording, or, where characters speak, the storyteller's parts and each character's line
+        if '@' not in text: add(text.replace('|', ' ')); continue
+        groups = []
+        for part in text.split('|'):
+            if not part.startswith('@') and groups and not groups[-1].startswith('@'): groups[-1] += ' ' + part
+            else: groups.append(part)
+        add(*groups)
     for name, about in re.findall(r"name: '([^']*)', about: '([^']*)'", src('lessons.js')): add(name + '.', about + '.')
     N = range(0, 21)
     for i in N:
@@ -56,11 +65,15 @@ def record(who, out, i, n):
     global np; import numpy as np, onnxruntime as rt; from kokoro_onnx import Kokoro
     o = rt.SessionOptions(); o.intra_op_num_threads = 1
     k = Kokoro.from_session(rt.InferenceSession('m/model.onnx', o, providers=['CPUExecutionProvider']), 'm/voices.npz'); os.makedirs(out, exist_ok=True)
-    names, speed = STORYTELLERS[who]; v = np.load('m/voices.npz'); voice = sum(v[n] for n in names).astype(np.float32) / len(names) if len(names) > 1 else names[0]
+    names, speed = STORYTELLERS[who]; voices = np.load('m/voices.npz'); voice = sum(voices[n] for n in names).astype(np.float32) / len(names) if len(names) > 1 else names[0]
     for t in lines()[i::n]:
         f = f'{out}/{zlib.crc32(t.encode()):08x}.mp3'
         if os.path.exists(f): continue
-        x = soft(np.squeeze(k.create(spoken(t), voice=voice, speed=speed, lang='en-us')[0])); x = np.clip(x * (.16 / np.sqrt((x[np.abs(x) > .02] ** 2).mean())), -.98, .98)
+        words, v, sp = t, voice, speed
+        if t.startswith('@'):  # a character's line: the same voice whichever storyteller is chosen, so only the built-in pack has it
+            if who != 'bella': continue
+            name, words = t[1:].split(' ', 1); v, sp = CAST[name]; v = voices[v]
+        x = soft(np.squeeze(k.create(spoken(words), voice=v, speed=sp, lang='en-us')[0])); x = np.clip(x * (.16 / np.sqrt((x[np.abs(x) > .02] ** 2).mean())), -.98, .98)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '24000', '-ac', '1', '-i', '-', '-b:a', KBPS, f], input=x.astype(np.float32).tobytes(), check=True)
 
 if __name__ == '__main__':
@@ -68,5 +81,6 @@ if __name__ == '__main__':
     if cmd == 'record': record(sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))
     elif cmd == 'pack':
         read = lambda t: open(f'{sys.argv[2]}/{zlib.crc32(t.encode()):08x}.mp3', 'rb').read()
-        json.dump({t: base64.b64encode(read(t)).decode() for t in lines()}, open(os.path.join(here, sys.argv[3] if len(sys.argv) > 3 else 'voices.json'), 'w'), separators=(',', ':'))
+        own = len(sys.argv) <= 3 or sys.argv[3] == 'voices.json'  # the other storytellers' packs leave out the characters' lines
+        json.dump({t: base64.b64encode(read(t)).decode() for t in lines() if own or not t.startswith('@')}, open(os.path.join(here, sys.argv[3] if len(sys.argv) > 3 else 'voices.json'), 'w'), separators=(',', ':'))
     else: l = lines(); print(len(l), sum(map(len, l)))

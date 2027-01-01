@@ -467,15 +467,18 @@ function hush() {
 }
 async function say(text) {
   hush(); if (!text || save.mute) return; wake();
-  const me = turn, whole = text.replace(/\|/g, ' '), lines = CLIPS[whole] && text.includes('|') ? [whole] : text.split('|'); // a whole recording reads more naturally than its parts
-  if (!ac || lines.some((k) => !CLIPS[k])) return sayPlain(lines.join(' '));
+  const me = turn, whole = text.replace(/\|/g, ' '); let lines;
+  if (text.includes('@')) { // a story page where characters speak: "@toulouse Welcome!" is Miss Toulouse in her own voice; the storyteller's parts in between are one recording
+    lines = []; for (const part of text.split('|')) { const n = lines.length - 1; if (!part.startsWith('@') && n >= 0 && !lines[n].startsWith('@')) lines[n] += ' ' + part; else lines.push(part); }
+  } else lines = CLIPS[whole] && text.includes('|') ? [whole] : text.split('|'); // a whole recording reads more naturally than its parts
+  if (!ac || lines.some((k) => !CLIPS[k])) return sayPlain(lines.map((k) => k.replace(/^@\w+ /, '')).join(' '));
   talking = true;
   try {
     const bufs = await Promise.all(lines.map(clip)); if (me !== turn) return;
     let t = ac.currentTime + .05;
     speaking = bufs.map((b, i) => { const o = ac.createBufferSource(); o.buffer = b; o.connect(master); o.start(t); t += b.duration + (/[.!?]$/.test(lines[i]) ? GAP[0] : GAP[1]); return o; });
     speaking[speaking.length - 1].onended = () => { if (me === turn) talking = false; };
-  } catch { if (me === turn) { talking = false; sayPlain(lines.join(' ')); } }
+  } catch { if (me === turn) { talking = false; sayPlain(lines.map((k) => k.replace(/^@\w+ /, '')).join(' ')); } }
 }
 // Only if a recording cannot play: the device's own voice, a woman's if there is one.
 function sayPlain(text) {

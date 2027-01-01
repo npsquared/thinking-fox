@@ -22,7 +22,7 @@ function holeArt(n) {
   for (let x = 6; x < w - 4; x += 17) s.draw('#6e4a28', [[x, 6], [x + 4, 9], [x + 2, 13]]);
   return s.done(1, 17);
 }
-const paintRod = (g, n, x, y) => { pix(g, keep('rod' + n, () => rodArt(n)), x, y); pix(g, words(n, '#ffffff', INK, 1), x + n * TILEW / 2, y); };
+const paintRod = (g, n, x, y, u = TILEW) => { pix(g, keep('rod' + n, () => rodArt(n)), x, y); pix(g, words(n, '#ffffff', INK, 1), x + n * u / 2, y); }; // u: how wide one unit is where it is drawn
 
 function rollRods(kind, lo, hi) {
   const N = () => rnd(lo, hi), at = (c) => rnd(0, 20 - c);
