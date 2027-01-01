@@ -88,4 +88,4 @@ function askOf(p) { // the words of the read-aloud button; each part is one reco
 }
 // When a lesson starts, the storyteller says what it is about
 const lessonIntro = (l) => `${l.name}.|${l.about}.`;
-const PRAISE = ['Yes!', 'Great counting!', 'Super!', "That's right!", 'You did it!'];
+const PRAISE = ['Yes!', 'Great counting!', 'Super!', "That's right!", 'You did it!', 'Well done!', 'Good job!', 'That is correct!'];
