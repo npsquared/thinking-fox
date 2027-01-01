@@ -28,7 +28,8 @@ def lines():
             f'Now there are {i}.', f'You are on {i}.', f'Hop back {i}.', f'{i} and {i}.', f'{i} is more.', f'{i} plus {10 - i} makes 10!' if i <= 10 else '', f'This tower needs {i}.', f'Make both towers {i}.')
     add('Ring the bell when you are done.', 'Here is a tower of 10.', 'How many dots did you see?', 'Build that many.', 'Tap the card to look again.', 'Look quickly!', 'Count on!',
         'Which tower has more?', 'Tap it!', 'Make them the same!', 'Add cubes to the small tower.', 'How many more make 10?', 'Tap the right card.', 'Give the extras to Percy!',
-        'How many are left?', 'Hop to the answer!', 'How many were eaten?', 'Where do you land?')
+        'How many are left?', 'Hop to the answer!', 'How many were eaten?', 'Where do you land?',
+        'Tap the answer on the floor!', 'Tap the number where you land!', 'Tap a snack to give it to Percy.')
     for c in range(2, 21):
         for a in range(1, c): add(f'{a} plus {c - a} makes {c}!', f'So {c} take away {a} makes what?')
     add('Yes!', 'Great counting!', 'Super!', "That's right!", 'You did it!', 'Well done!', 'Good job!', 'That is correct!', 'Count both towers!', 'Too many! Count them!', 'Too few! Count them!', 'Not the same yet! Count them!',

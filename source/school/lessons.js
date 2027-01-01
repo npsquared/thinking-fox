@@ -36,12 +36,24 @@ const lessonOf = (id) => { for (const r in LESSONS) { const i = LESSONS[r].findI
 function skillIn(inRoom) { const k = kid(); if (k.skill[inRoom] === undefined) k.skill[inRoom] = GRADES.indexOf(k.grade); return clamp(Math.round(k.skill[inRoom]), 0, TOPSTEP); }
 // a mixed lesson borrows the ranges of the lesson that teaches each kind
 const stepsFor = (inRoom, kind, l) => (l.mix ? LESSONS[inRoom].find((m) => !m.mix && m.kinds[0] === kind && (kind !== 'eat' || !m.snack) && !m.big) : l).steps;
-let lastAsk = '';
+// Variety: each new question is the best of many tries, scored against the last three of the lesson,
+// so no number the child sees or answers comes back round after round (a 5-year-old once met 10 four times in a row).
+let recent = [];
+const FACE = ['n', 'pre', 'a', 'b', 'k', 'm', 'c', 'ans'];
+const faceOf = (p) => new Set(FACE.map((f) => p[f]).filter((v) => typeof v === 'number'));
+const answerOf = (p) => p.ans ?? ({ eat: p.m - p.n, frame: 10 - p.k, gap: p.c - p.a, lay: p.c, make: p.c }[p.kind] ?? p.n);
+function sameness(p) {
+  let score = 0; const f = faceOf(p), a = answerOf(p);
+  recent.forEach((q, i) => { const w = 2 ** (i + 3 - recent.length); if (q.key === p.key) score += 100 * w; if (a !== undefined && q.ans === a) score += 6 * w; for (const v of f) if (q.face.has(v)) score += w; });
+  return score;
+}
 function makePuzzle(inRoom, l, j) {
   const kind = l.mix ? l.kinds[j % l.kinds.length] : l.kinds[0], [lo, hi] = stepsFor(inRoom, kind, l)[skillIn(inRoom)];
-  let p, n = 0;
-  do { p = roll(kind, lo, hi); p.kind = kind; } while (++n < 40 && p.key === lastAsk);
-  lastAsk = p.key; p.snack = l.snack || pick(['cracker', 'grape', 'orange']); p.tries = 0; p.at = j;
+  if (j === 0) recent = [];
+  let p = null, best = Infinity;
+  for (let n = 0; n < 40 && best > 0; n++) { const q = roll(kind, lo, hi); q.kind = kind; const s = sameness(q); if (s < best) { best = s; p = q; } }
+  recent.push({ key: p.key, face: faceOf(p), ans: answerOf(p) }); if (recent.length > 3) recent.shift();
+  p.snack = l.snack || pick(['cracker', 'grape', 'orange']); p.tries = 0; p.at = j;
   if (kind === 'left') p.snack = 'grape';
   return p;
 }
@@ -62,7 +74,7 @@ function roll(kind, lo, hi) {
 const cardsFor = (ans, lo, hi) => { const s = new Set([ans]); while (s.size < 3) s.add(clamp(ans + pick([-2, -1, 1, 2]), lo, hi)); return shuffle([...s]); };
 
 // What the question card says, and what the storyteller reads out
-const minus = '\u2212';
+const minus = '<i class="minus" role="img" aria-label="minus"></i>'; // drawn as a bar as wide as the plus: the pixel font has no minus sign of its own, so it showed as a small dash
 function eqOf(p, solved) {
   const q = '<span class="q">?</span>', o = (x) => `<span>${x}</span>`, g = (n, c = 'a') => `<span class="g ${c}"><b>${n}</b></span>`;
   if (ROD_KINDS.includes(p.kind)) return rodEq(p, solved, g, o, q);
@@ -81,7 +93,7 @@ function eqOf(p, solved) {
 function taskOf(p) {
   if (ROD_KINDS.includes(p.kind)) return rodTask(p);
   return { build: 'Ring the bell when it is right!', teen: 'Here is a ten. Count on!', peek: p.shown ? 'How many dots did you see?' : 'Look quickly!', on: 'Count on!', more: p.step === 'pick' ? 'Which tower has more?' : 'Make them the same!', frame: 'How many more make 10?',
-    eat: 'Give the extras to Percy!', left: 'How many are left?', gone: 'How many were eaten?', hop: 'Where do you land?', facts: 'Hop to the answer!' }[p.kind];
+    eat: 'Give the extras to Percy!', left: 'How many are left?', gone: 'How many were eaten?', hop: 'Where do you land?', facts: 'Tap the answer on the floor!' }[p.kind];
 }
 function askOf(p) { // the words of the read-aloud button; each part is one recording
   if (ROD_KINDS.includes(p.kind)) return rodAsk(p);
@@ -92,11 +104,11 @@ function askOf(p) { // the words of the read-aloud button; each part is one reco
     case 'on': return `This tower has ${p.pre}.|Make it ${p.n}.|Count on!`;
     case 'more': return p.step === 'pick' ? 'Which tower has more?|Tap it!' : 'Make them the same!|Add cubes to the small tower.';
     case 'frame': return 'How many more make 10?|Tap the right card.';
-    case 'eat': return `This plate needs ${p.n}.|Give the extras to Percy!|Ring the bell when you are done.`;
-    case 'left': return `There were ${p.m}.|Ellie ate ${p.k}.|How many are left?|Hop to the answer!`;
-    case 'gone': return `There were ${p.m}.|Now there are ${p.n}.|How many were eaten?|Hop to the answer!`;
-    case 'hop': return `You are on ${p.m}.|Hop back ${p.k}.|Where do you land?`;
-    case 'facts': return `${p.a} plus ${p.b} makes ${p.c}!|So ${p.c} take away ${p.a} makes what?`;
+    case 'eat': return `This plate needs ${p.n}.|Give the extras to Percy!|Tap a snack to give it to Percy.|Ring the bell when you are done.`;
+    case 'left': return `There were ${p.m}.|Ellie ate ${p.k}.|How many are left?|Tap the answer on the floor!`;
+    case 'gone': return `There were ${p.m}.|Now there are ${p.n}.|How many were eaten?|Tap the answer on the floor!`;
+    case 'hop': return `You are on ${p.m}.|Hop back ${p.k}.|Where do you land?|Tap the number where you land!`;
+    case 'facts': return `${p.a} plus ${p.b} makes ${p.c}!|So ${p.c} take away ${p.a} makes what?|Tap the answer on the floor!`;
   }
 }
 // When a lesson starts, the storyteller says what it is about

@@ -1,6 +1,6 @@
 # Block Corner
 
-**Status:** in progress · **Updated:** 2026-12-31 · [GDD](../../GDD.md) · [Implementation](implementation.md) · [Testing](testing.md)
+**Status:** in progress · **Updated:** 2027-01-01 · [GDD](../../GDD.md) · [Implementation](implementation.md) · [Testing](testing.md)
 
 The first room, for kindergarten. Someone has toppled the block towers on the rug, and Fip rebuilds
 each one with linking cubes until it matches its number card. Children count objects one by one,
@@ -53,3 +53,5 @@ cubes. Serves "the math is the play" and "kind to small players".
 - 2026-12-31: designed.
 - 2026-12-31: M1 built. Carrying cubes became tapping the bin (simpler for small fingers); lesson 4
   is answered with number cards.
+- 2027-01-01: Fill the frame's three cards stand below the frame, and at the two bottom stations they were
+  below the room's edge, cut off on an iPad. A frame puzzle there now moves up to y 650.
