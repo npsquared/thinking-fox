@@ -21,7 +21,7 @@ def school_page():
     page = head[:a] + read('school/style.css') + head[a:b] + '\n' + body + '\n' + head[c:]
     page = re.sub(r'<meta name="claude:search"[^>]*>\n', '', page, count=1)
     page = page.replace('<title>Thinking Fox</title>', '<title>Thinking Fox: Maple Hollow School</title>\n<meta name="claude:search" content="A cosy pixel-art math game for kindergarten to grade 2. Fip the fox and classmates fix a little animal school: build cube towers to count, take away snacks at Snack Time, and hop back on a number line. Gold stars, stickers, coins and trophies, a read-aloud storyteller and a parents\' corner.">')
-    return (page + ''.join(read(name + '.js') for name in SCHOOL) + '</script>\n</body>\n</html>\n').replace('/*VOICES*/', read('school/voices.json'))
+    return (page + ''.join(read(name + '.js') for name in SCHOOL) + '</script>\n</body>\n</html>\n').replace('/*VOICES*/', read('school/voices.json')).replace('/*ROOMSOUNDS*/{}', read('school/roomsounds.json'))
 school = school_page()
 open(os.path.join(here, '..', 'index.html'), 'w', encoding='utf-8').write(school)
 def tellers(to):  # a test page needs the other storytellers beside it; the game's own copies live in ../voices/
