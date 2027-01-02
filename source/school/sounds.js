@@ -148,12 +148,15 @@ function roomSounds(r) {
   while (amb.next.talk < until) { ambDrop(pick(amb.k.talk), amb.next.talk, sc.voice * ran(.35, 1), { rate: ran(.86, 1.16), pan: ran(-.85, .85) }); amb.next.talk += sc.talk * ran(.4, 1.6); }
   for (const [name, every] of sc.events) while (amb.next[name] < until) { AMB_PLAY[name](amb.next[name]); amb.next[name] += every * ran(.5, 1.5); }
 }
-// The band steps aside in a lesson and comes back at the top of a part when the lesson is over.
-{ const music1 = music; let away = false;
+// Taken off the game (owner, 2027-01-02): the made-in-code chatter sounded scary, not like a real classroom. Until real
+// recordings replace it, a lesson plays the soft band (piano, bass and the tune) at half loudness instead of the whole band.
+const AMB_READY = false;
+{ const music1 = music; calmPlay = true;
   music = () => {
+    if (!AMB_READY) return music1();
     const lesson = L && (mode === 'play' || mode === 'paused' || mode === 'over') ? L.room : null;
-    if (lesson) { if (band) band.gain.setTargetAtTime(0, ac.currentTime, .5); tuneAt = 0; away = true; }
-    else { if (away) { away = false; tuneStep = Math.ceil(tuneStep / 64) * 64; } music1(); }
+    if (lesson) { if (band) band.gain.setTargetAtTime(0, ac.currentTime, .5); tuneAt = 0; }
+    else music1();
     roomSounds(lesson);
   };
 }

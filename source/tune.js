@@ -84,12 +84,12 @@ function strike(ctx, kit, out, [k, m, late, vol, side, len], at, step) {
   if (side && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = side; last = last.connect(p); }
   last.connect(out); o.start(t); if (len) o.stop(len);
 }
-let kit = null, band = null, tuneAt = 0, tuneStep = 0;
+let kit = null, band = null, tuneAt = 0, tuneStep = 0, calmPlay = false; // calmPlay: the school plays only the soft band, quieter, during a lesson
 function music() {
   if (!ac || ac.state !== 'running' || save.mute || mode === 'paused' || mode === 'over') { tuneAt = 0; return; }
   if (!kit) { kit = tuneUp(ac); band = ac.createGain(); band.connect(room(ac, master)); }
-  const soft = mode !== 'play'; // just piano, bass and the tune on the trail and in the story; the whole band in a level
-  band.gain.setTargetAtTime((soft ? .44 : .5) * (talking ? .35 : 1), ac.currentTime, .15);
+  const soft = mode !== 'play' || calmPlay; // just piano, bass and the tune on the trail and in the story; the whole band in a level
+  band.gain.setTargetAtTime((soft ? .44 : .5) * (calmPlay && mode === 'play' ? .5 : 1) * (talking ? .35 : 1), ac.currentTime, calmPlay ? .6 : .15);
   if (tuneAt < ac.currentTime) tuneAt = ac.currentTime + .06;
   while (tuneAt < ac.currentTime + .25) { for (const n of score(tuneStep, soft)) strike(ac, kit, band, n, tuneAt, STEP); tuneStep++; tuneAt += STEP; }
 }
