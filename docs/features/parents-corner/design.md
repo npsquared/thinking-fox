@@ -21,7 +21,7 @@ sound. Nothing is sent anywhere and nobody signs up. Serves "parents trust it".
 5. **Play-time limit:** off, 15, 20 or 30 minutes per day. When time is up, Miss Toulouse rings the
    bell when the child tries to start the next lesson or open a door, says it's tidy-up time, and
    goes back to the title screen until tomorrow or a grown-up changes the limit.
-6. **Sound:** music, voice and effects on or off separately.
+6. **Sound:** music, classroom sounds (heard during lessons instead of music), voice and effects on or off separately.
 7. **Reset:** clear one child's progress, after a second "Are you sure?".
 8. **Privacy note:** one short paragraph stating that progress stays on this device and nothing
    about play is sent.

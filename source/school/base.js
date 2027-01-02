@@ -19,7 +19,7 @@ function newKid(id, from = {}) {
   return { id, name: '', user: null, badge: BADGES[(id - 1) % BADGES.length], grade: 'K', coins: from.coins || 0, owned: [...(from.owned || [])], hat: from.hat || '', outfit: from.outfit || '', done: {}, stickers: [], skill: {}, seen: {}, stats: {}, today: { d: '', s: 0 }, open: false };
 }
 if (!Array.isArray(save.kids) || !save.kids.length) { save.kids = [newKid(1, save)]; save.kid = 1; } // the jungle player's berries and hats come along
-save.limit ??= 0; save.sound ??= { music: true, voice: true, sfx: true }; save.next ??= save.kids.reduce((n, k) => Math.max(n, k.id), 0) + 1;
+save.limit ??= 0; save.sound ??= { music: true, voice: true, sfx: true }; save.sound.room ??= true; save.next ??= save.kids.reduce((n, k) => Math.max(n, k.id), 0) + 1;
 const kid = () => save.kids.find((k) => k.id === save.kid) || save.kids[0];
 for (const k of save.kids) for (const [f, v] of Object.entries(newKid(k.id))) k[f] ??= v; // profiles saved by an older version get the new fields
 store();
