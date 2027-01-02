@@ -86,7 +86,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
 - **Art:** cosy 16-bit pixel art drawn in code, warm classroom colours, chunky readable objects. Every
   number object shows its count at a glance (cubes in fives, rods with segments).
 - **Audio:** the calm, playful score (felt piano, glockenspiel, soft clarinet) in the hallway, menus, story and between
-  lessons; during a lesson only the soft band (piano, bass, tune) plays, at half loudness, until recorded classroom sounds are ready (D-022); a cheerful woman's
+  lessons; during a lesson the music fades out for the quiet sound of a real classroom (CC0 recordings: children at play, a class at work, a lunchroom, a hand bell), well under the music (D-023); a cheerful woman's
   storyteller voice (Bella, recorded at her natural pitch, each sentence whole), gentle sound effects; a wrong answer sounds soft, never a buzzer.
 - **Feel:** a right answer gets a cheer, a sparkle and the helper's thanks; a wrong one a kind
   "Let's look again" and a picture hint.
@@ -119,6 +119,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
 
 | D-021 | 2027-01-02 | In a lesson the music fades out for soft classroom sounds, about 10 dB quieter than the hallway music and dipping under the storyteller; a "Classroom sounds" switch in the parents' corner | music in lessons; silence | owner: less sensory load on kids while they play | all rooms, [parents' corner](features/parents-corner/design.md) |
 | D-022 | 2027-01-02 | The made-in-code classroom sounds are off; a lesson plays the soft band at half loudness; real recorded classroom sounds (free licence) will replace it after the owner hears samples | keep the code-made chatter | owner: it sounded scary, like a horror film, and not realistic | all rooms |
+| D-023 | 2027-01-02 | Lessons play real classroom recordings (CC0, Freesound) in place of music: one softened loop per room plus a hand bell, about 11 to 13 dB under the hallway music | code-made sounds; soft music | owner asked for realistic classroom sounds after the code-made ones sounded scary | all rooms, [parents' corner](features/parents-corner/design.md) |
 ## Open questions
 - **Assumptions to confirm:** every name in the story doc; the reward numbers in
   [rewards](features/rewards/design.md); the grown-up check in [parents' corner](features/parents-corner/design.md);
@@ -128,6 +129,7 @@ walk into a room → meet a helper with a problem → build the answer with cube
   "Done" after counting; we'll watch for it in the first playtest.
 
 ## Change log
+**0.13 (2027-01-02):** real recorded classroom sounds in lessons (D-023).
 **0.12 (2027-01-02):** code-made classroom sounds taken off (D-022); soft, quieter music in lessons meanwhile.
 **0.11 (2027-01-02):** quiet classroom sounds replace the music during lessons (D-021).
 **0.10 (2027-01-01):** after a 5-year-old's playtest on an iPad: more varied numbers (D-020), Fill the frame's cards no longer fall off the bottom of the screen, and Snack Time shows what to tap.
